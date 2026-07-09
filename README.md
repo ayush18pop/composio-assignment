@@ -6,9 +6,11 @@ An agent built on **Composio's own MCP server** researched 100 apps — auth met
 gated access, API surface, whether an MCP server already exists, and buildability as an agent
 toolkit — then two more independent loops and a human tried to prove it wrong.
 
-**The deliverable is [`index.html`](index.html)** — one self-contained file (~216 KB). Open it in any
-browser; no server, no build step, no network. The full dataset and the downloadable CSV/JSON are
-embedded inside it.
+### → **[Live case study](https://ayush18pop.github.io/composio-assignment/)**
+
+The deliverable is [`index.html`](index.html): one self-contained file (~216 KB). It is deployed at the
+link above, and it also opens straight from disk — no server, no build step, no network. The full
+dataset and the downloadable CSV/JSON are embedded inside it.
 
 | | |
 |---|---|
