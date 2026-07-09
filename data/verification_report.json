@@ -1,0 +1,626 @@
+{
+  "sample_size": 30,
+  "per_field": {
+    "fields": [
+      "auth_primary",
+      "self_serve_or_gated",
+      "api_surface",
+      "existing_mcp",
+      "buildability_verdict"
+    ],
+    "pass1_overall": 68.0,
+    "pass1_by_field": {
+      "auth_primary": 86.7,
+      "self_serve_or_gated": 60.0,
+      "api_surface": 80.0,
+      "existing_mcp": 60.0,
+      "buildability_verdict": 53.3
+    },
+    "pass2_overall": 66.7,
+    "pass2_by_field": {
+      "auth_primary": 76.7,
+      "self_serve_or_gated": 53.3,
+      "api_surface": 86.7,
+      "existing_mcp": 63.3,
+      "buildability_verdict": 53.3
+    },
+    "note": "Blind skeptical pass 2 does not beat pass 1 on its own -- it trades false-optimism for false-pessimism. The value is in the agreement analysis below."
+  },
+  "agreement_analysis": {
+    "core_fields": [
+      "self_serve_or_gated",
+      "api_surface",
+      "existing_mcp",
+      "buildability_verdict"
+    ],
+    "total_cells": 120,
+    "agree_cells": 68,
+    "agree_accuracy_pct": 79.4,
+    "agree_both_wrong": 14,
+    "disagree_cells": 52,
+    "disagree_pct": 43.3,
+    "disagree_pass1_right": 22,
+    "disagree_pass2_right": 23,
+    "disagree_neither_right": 7
+  },
+  "accuracy_by_stage": {
+    "stage1_pass1_alone_pct": 63.3,
+    "stage2_blind_pass2_pct": 64.2,
+    "stage3_agreement_plus_human_pct": 88.3,
+    "human_review_load_pct": 43.3,
+    "residual_error_note": "14 cells where BOTH passes agreed but were both wrong -- the honest ceiling of a 2-pass automated approach; only spot-checking agreements catches these."
+  },
+  "pass1_failures_recovered_by_pass2": [
+    "WhatsApp Business"
+  ],
+  "disagreements": [
+    {
+      "num": 1,
+      "app": "Salesforce",
+      "field": "self_serve_or_gated",
+      "pass1": "Mixed",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 1,
+      "app": "Salesforce",
+      "field": "api_surface",
+      "pass1": "REST+GraphQL",
+      "pass2": "REST",
+      "truth": "REST+GraphQL",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 1,
+      "app": "Salesforce",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 2,
+      "app": "HubSpot",
+      "field": "self_serve_or_gated",
+      "pass1": "Mixed",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 2,
+      "app": "HubSpot",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 10,
+      "app": "DealCloud",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 11,
+      "app": "Zendesk",
+      "field": "self_serve_or_gated",
+      "pass1": "Mixed",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 11,
+      "app": "Zendesk",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": false,
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 11,
+      "app": "Zendesk",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 19,
+      "app": "Gorgias",
+      "field": "self_serve_or_gated",
+      "pass1": "Gated",
+      "pass2": "Mixed",
+      "truth": "Self-serve",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 19,
+      "app": "Gorgias",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 21,
+      "app": "Slack",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 21,
+      "app": "Slack",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 28,
+      "app": "WhatsApp Business",
+      "field": "self_serve_or_gated",
+      "pass1": null,
+      "pass2": "Gated",
+      "truth": "Gated",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 28,
+      "app": "WhatsApp Business",
+      "field": "api_surface",
+      "pass1": null,
+      "pass2": "REST",
+      "truth": "REST",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 28,
+      "app": "WhatsApp Business",
+      "field": "existing_mcp",
+      "pass1": null,
+      "pass2": false,
+      "truth": false,
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 28,
+      "app": "WhatsApp Business",
+      "field": "buildability_verdict",
+      "pass1": null,
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 33,
+      "app": "LinkedIn Ads",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 36,
+      "app": "Klaviyo",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Mixed",
+      "truth": "Self-serve",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 36,
+      "app": "Klaviyo",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 39,
+      "app": "Threads (Meta)",
+      "field": "self_serve_or_gated",
+      "pass1": null,
+      "pass2": "Gated",
+      "truth": "Gated",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 39,
+      "app": "Threads (Meta)",
+      "field": "api_surface",
+      "pass1": null,
+      "pass2": "REST",
+      "truth": "REST",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 39,
+      "app": "Threads (Meta)",
+      "field": "existing_mcp",
+      "pass1": null,
+      "pass2": true,
+      "truth": false,
+      "resolved_to": "neither"
+    },
+    {
+      "num": 39,
+      "app": "Threads (Meta)",
+      "field": "buildability_verdict",
+      "pass1": null,
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 41,
+      "app": "Shopify",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Mixed",
+      "truth": "Self-serve",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 41,
+      "app": "Shopify",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": true,
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 41,
+      "app": "Shopify",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 49,
+      "app": "Amazon Selling Partner",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 50,
+      "app": "fanbasis",
+      "field": "api_surface",
+      "pass1": "REST",
+      "pass2": "Limited/Undocumented",
+      "truth": "Limited/Undocumented",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 50,
+      "app": "fanbasis",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Blocked",
+      "truth": "Blocked",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 53,
+      "app": "Ahrefs",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 56,
+      "app": "Firecrawl",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": true,
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 59,
+      "app": "Waterfall.io",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 61,
+      "app": "GitHub",
+      "field": "api_surface",
+      "pass1": "REST+GraphQL",
+      "pass2": "REST",
+      "truth": "REST+GraphQL",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 61,
+      "app": "GitHub",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": true,
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 67,
+      "app": "Snowflake",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 71,
+      "app": "Notion",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 74,
+      "app": "Jira",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 74,
+      "app": "Jira",
+      "field": "api_surface",
+      "pass1": "REST+GraphQL",
+      "pass2": "REST",
+      "truth": "REST",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 74,
+      "app": "Jira",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 85,
+      "app": "iPayX",
+      "field": "self_serve_or_gated",
+      "pass1": "Mixed",
+      "pass2": "Gated",
+      "truth": "Gated",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 85,
+      "app": "iPayX",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": false,
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 85,
+      "app": "iPayX",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 87,
+      "app": "Xero",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Gated",
+      "truth": "Self-serve",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 87,
+      "app": "Xero",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable today",
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 90,
+      "app": "PitchBook",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": false,
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 90,
+      "app": "PitchBook",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Blocked",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 92,
+      "app": "Otter AI",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 96,
+      "app": "Devin",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": true,
+      "resolved_to": "pass1"
+    },
+    {
+      "num": 100,
+      "app": "Grain",
+      "field": "self_serve_or_gated",
+      "pass1": "Self-serve",
+      "pass2": "Gated",
+      "truth": "Mixed",
+      "resolved_to": "neither"
+    },
+    {
+      "num": 100,
+      "app": "Grain",
+      "field": "existing_mcp",
+      "pass1": true,
+      "pass2": false,
+      "truth": false,
+      "resolved_to": "pass2"
+    },
+    {
+      "num": 100,
+      "app": "Grain",
+      "field": "buildability_verdict",
+      "pass1": "Buildable today",
+      "pass2": "Buildable with workaround",
+      "truth": "Buildable with workaround",
+      "resolved_to": "pass2"
+    }
+  ],
+  "both_passes_agreed_but_wrong": [
+    {
+      "num": 21,
+      "app": "Slack",
+      "field": "existing_mcp",
+      "both_said": true,
+      "truth": false
+    },
+    {
+      "num": 41,
+      "app": "Shopify",
+      "field": "api_surface",
+      "both_said": "REST",
+      "truth": "REST+GraphQL"
+    },
+    {
+      "num": 67,
+      "app": "Snowflake",
+      "field": "self_serve_or_gated",
+      "both_said": "Gated",
+      "truth": "Self-serve"
+    },
+    {
+      "num": 67,
+      "app": "Snowflake",
+      "field": "existing_mcp",
+      "both_said": false,
+      "truth": true
+    },
+    {
+      "num": 71,
+      "app": "Notion",
+      "field": "self_serve_or_gated",
+      "both_said": "Mixed",
+      "truth": "Self-serve"
+    },
+    {
+      "num": 71,
+      "app": "Notion",
+      "field": "existing_mcp",
+      "both_said": false,
+      "truth": true
+    },
+    {
+      "num": 74,
+      "app": "Jira",
+      "field": "existing_mcp",
+      "both_said": false,
+      "truth": true
+    },
+    {
+      "num": 81,
+      "app": "Stripe",
+      "field": "existing_mcp",
+      "both_said": false,
+      "truth": true
+    },
+    {
+      "num": 84,
+      "app": "Paygent Connect",
+      "field": "self_serve_or_gated",
+      "both_said": "Self-serve",
+      "truth": "Gated"
+    },
+    {
+      "num": 84,
+      "app": "Paygent Connect",
+      "field": "api_surface",
+      "both_said": "REST",
+      "truth": "Limited/Undocumented"
+    },
+    {
+      "num": 84,
+      "app": "Paygent Connect",
+      "field": "buildability_verdict",
+      "both_said": "Buildable today",
+      "truth": "Blocked"
+    },
+    {
+      "num": 87,
+      "app": "Xero",
+      "field": "existing_mcp",
+      "both_said": true,
+      "truth": false
+    },
+    {
+      "num": 96,
+      "app": "Devin",
+      "field": "self_serve_or_gated",
+      "both_said": "Self-serve",
+      "truth": "Mixed"
+    },
+    {
+      "num": 96,
+      "app": "Devin",
+      "field": "buildability_verdict",
+      "both_said": "Buildable today",
+      "truth": "Buildable with workaround"
+    }
+  ]
+}

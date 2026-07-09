@@ -1,0 +1,548 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Composio &middot; researching 100 apps with an agent</title>
+<meta name="description" content="An MCP-based research agent profiled 100 apps for agent-toolkit buildability &mdash; patterns, findings, and an honest verification loop.">
+<style>
+:root{
+  --plane:#f9f9f7; --surface:#fcfcfb;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --bar:#2a78d6; --bar-1:#86b6ef; --bar-2:#3987e5; --bar-3:#1c5cab;
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b; --up:#006300;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --plane:#0d0d0d; --surface:#1a1a19;
+    --ink:#fff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+    --bar:#3987e5; --bar-1:#184f95; --bar-2:#3987e5; --bar-3:#9ec5f4;
+    --good:#0ca30c; --warn:#fab219; --crit:#d03b3b; --up:#0ca30c;
+  }
+}
+:root[data-theme="light"]{
+  --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --bar:#2a78d6; --bar-1:#86b6ef; --bar-2:#3987e5; --bar-3:#1c5cab; --up:#006300;
+}
+:root[data-theme="dark"]{
+  --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink-2:#c3c2b7;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+  --bar:#3987e5; --bar-1:#184f95; --bar-2:#3987e5; --bar-3:#9ec5f4; --up:#0ca30c;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:clamp(15px,1.05vw,17px); line-height:1.45;
+  font-feature-settings:"kern" 1,"liga" 1; text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem 5rem}
+.prose{max-width:68ch}
+h1,h2,h3{hyphens:none;font-weight:700;line-height:1.2}
+h1{font-size:clamp(1.9rem,3.4vw,2.9rem);letter-spacing:-.02em;margin:0 0 .6rem}
+h2{font-size:clamp(1.3rem,1.9vw,1.65rem);letter-spacing:-.01em;margin:3.6rem 0 .9rem}
+h3{font-size:1.02rem;margin:2rem 0 .55rem}
+p{margin:0 0 .85rem}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+.eyebrow{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  color:var(--muted);margin:0 0 .7rem;
+}
+.lede{font-size:1.08rem;color:var(--ink-2);max-width:68ch}
+.sub{color:var(--ink-2);font-size:.9rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+header.hero{padding:3.4rem 0 .5rem}
+.theme-btn{
+  position:fixed;top:1rem;right:1rem;z-index:9;background:var(--surface);color:var(--ink-2);
+  border:1px solid var(--ring);border-radius:999px;padding:.42rem .8rem;font-size:.75rem;cursor:pointer;
+}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:.75rem;margin:2rem 0 .5rem}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:1rem 1.05rem}
+.tile .n{font-size:1.85rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.tile .k{font-size:.78rem;color:var(--ink-2);margin-top:.15rem;line-height:1.35}
+.tile .n .unit{font-size:1rem;color:var(--muted);font-weight:600}
+.tile.accent .n{color:var(--up)}
+
+/* findings / patterns list */
+ol.findings{counter-reset:f;list-style:none;padding:0;margin:1.2rem 0 0;max-width:78ch}
+ol.findings li{counter-increment:f;position:relative;padding:0 0 1.15rem 2.6rem;margin:0}
+ol.findings li::before{
+  content:counter(f);position:absolute;left:0;top:.05rem;width:1.75rem;height:1.75rem;
+  display:grid;place-items:center;border-radius:999px;background:var(--surface);
+  border:1px solid var(--ring);font-size:.78rem;font-weight:700;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+ol.findings b{font-weight:700}
+
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem;margin-top:1.4rem}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:1.1rem 1.2rem 1.25rem}
+.card h3{margin:0 0 .15rem;font-size:.95rem}
+.card .cap{font-size:.76rem;color:var(--muted);margin:0 0 .9rem}
+.bars{display:flex;flex-direction:column;gap:.5rem}
+.row{display:grid;grid-template-columns:8.4rem 1fr auto;align-items:center;gap:.6rem}
+.row .lab{font-size:.8rem;color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--grid);border-radius:4px;height:14px;overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--bar)}
+.row .val{font-size:.78rem;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:2.6rem;text-align:right}
+.fill.good{background:var(--good)}.fill.warn{background:var(--warn)}.fill.crit{background:var(--crit)}
+.fill.s1{background:var(--bar-1)}.fill.s2{background:var(--bar-2)}.fill.s3{background:var(--bar-3)}
+
+/* table */
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 .8rem;align-items:center}
+select,input[type=search]{
+  background:var(--surface);color:var(--ink);border:1px solid var(--ring);
+  border-radius:8px;padding:.42rem .6rem;font:inherit;font-size:.82rem;
+}
+.tablewrap{overflow-x:auto;border:1px solid var(--ring);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:.5em .85em;text-align:left;vertical-align:top}
+thead th{
+  position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--axis);
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+  cursor:pointer;white-space:nowrap;font-weight:700;
+}
+tbody tr{border-top:1px solid var(--grid)}
+tbody tr:hover{background:color-mix(in srgb,var(--bar) 6%,transparent)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+td.app{font-weight:600;white-space:nowrap}
+tr.failed td{color:var(--crit)}
+.pill{
+  display:inline-block;padding:.12em .5em;border-radius:999px;font-size:.7rem;font-weight:600;
+  border:1px solid var(--ring);white-space:nowrap;
+}
+.pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}
+.pill.mcp{color:var(--bar)}
+.count{font-size:.8rem;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:1rem 0 .4rem}
+.step{background:var(--surface);border:1px solid var(--ring);border-radius:9px;padding:.5rem .75rem;font-size:.78rem}
+.step b{display:block;font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.arrow{color:var(--muted)}
+.callout{
+  border-left:2px solid var(--warn);background:var(--surface);border-radius:0 10px 10px 0;
+  padding:.85rem 1rem;margin:1.1rem 0;max-width:78ch;
+}
+.callout.crit{border-left-color:var(--crit)}
+.callout p:last-child{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;margin-top:1.2rem}
+ul.tight{margin:.4rem 0 0;padding-left:1.15rem}
+ul.tight li{margin:0 0 .35rem}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;
+  background:color-mix(in srgb,var(--muted) 14%,transparent);padding:.1em .35em;border-radius:4px;
+}
+pre{
+  background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:.9rem 1rem;
+  overflow-x:auto;font-size:.8rem;line-height:1.5;
+}
+pre code{background:none;padding:0}
+footer{margin-top:4rem;padding-top:1.4rem;border-top:1px solid var(--grid);color:var(--muted);font-size:.8rem}
+</style>
+
+<button class="theme-btn" id="themeBtn" type="button">theme</button>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Composio &middot; AI Product Ops take&#8209;home</p>
+  <h1>What 100 apps look like<br>through an agent&rsquo;s eyes</h1>
+  <p class="lede">
+    An agent built on Composio&rsquo;s own MCP server researched all 100 apps &mdash; auth, gating,
+    API surface, existing MCP, buildability &mdash; in about two minutes. Then a second pass and a
+    human tried to prove it wrong. Here is what it found, and where it was wrong.
+  </p>
+
+  <div class="tiles">
+    <div class="tile"><div class="n" id="t-apps">&mdash;</div><div class="k">apps profiled by the agent, unattended</div></div>
+    <div class="tile"><div class="n" id="t-time">125<span class="unit">s</span></div><div class="k">wall&#8209;clock for the full 100&#8209;app pass</div></div>
+    <div class="tile"><div class="n" id="t-selfserve">&mdash;</div><div class="k">self&#8209;serve &mdash; credentials without asking a human</div></div>
+    <div class="tile"><div class="n" id="t-mcp">&mdash;</div><div class="k">already ship their own MCP server</div></div>
+    <div class="tile accent"><div class="n" id="t-acc">&mdash;</div><div class="k">verified accuracy, up from <span id="t-acc0">&mdash;</span> on pass&nbsp;1</div></div>
+  </div>
+</header>
+
+<section>
+  <h2>The patterns</h2>
+  <p class="sub prose">Ranked by what would actually change a toolkit roadmap. Counts are over the 98 apps the agent profiled successfully.</p>
+  <ol class="findings">
+    <li><b>Auth is a two&#8209;horse race, and the horses run together.</b> OAuth2 (<span id="p-oauth">&mdash;</span>) and API&nbsp;key (<span id="p-apikey">&mdash;</span>) are effectively tied, and most apps that offer one also offer the other. Basic and bearer&#8209;token are a legacy tail. <b>Build the OAuth2 + API&#8209;key path first and you cover nearly the whole catalog.</b></li>
+    <li><b>Two&#8209;thirds are self&#8209;serve &mdash; those are the easy wins.</b> <span id="p-ss">&mdash;</span> let a developer get real credentials with no human in the loop. The gated remainder is not evenly spread: it clusters in <b>Finance/Fintech and enterprise data</b> (PitchBook, DealCloud, Amazon&nbsp;SP&#8209;API, Ahrefs). Those need partnerships, not engineering.</li>
+    <li><b>REST is the universal surface. GraphQL is a rounding error.</b> <span id="p-rest">&mdash;</span> of 98 expose REST only; just <span id="p-gql">&mdash;</span> expose any GraphQL at all, and every one of those also ships REST. <b>A REST&#8209;first toolkit generator covers 100% of the set.</b></li>
+    <li><b>Nearly half the catalog already ships an MCP server.</b> <span id="p-mcp">&mdash;</span> of 98. The job is shifting from <em>building</em> integrations to <em>wrapping and normalising</em> what vendors now publish themselves &mdash; and to covering the half that still don&rsquo;t.</li>
+    <li><b>The most common blocker is commercial, not technical.</b> Almost nothing in this set lacks an API. What stops a toolkit is a paid plan, an approval queue, or a &ldquo;contact sales&rdquo; wall. <b>The bottleneck for coverage is BD, not engineering.</b></li>
+  </ol>
+</section>
+
+<section>
+  <h2>The shape of the data</h2>
+  <div class="charts">
+    <div class="card">
+      <h3>Auth methods</h3>
+      <p class="cap">Apps may document more than one, so this sums past 98.</p>
+      <div class="bars" id="c-auth"></div>
+    </div>
+    <div class="card">
+      <h3>Access: self&#8209;serve vs gated</h3>
+      <p class="cap">Can a developer get credentials alone?</p>
+      <div class="bars" id="c-gate"></div>
+    </div>
+    <div class="card">
+      <h3>API surface</h3>
+      <p class="cap">Documented public surface.</p>
+      <div class="bars" id="c-api"></div>
+    </div>
+    <div class="card">
+      <h3>Buildability, after verification</h3>
+      <p class="cap">Pass&nbsp;1 called <em>every</em> app buildable today. It was wrong &mdash; see below.</p>
+      <div class="bars" id="c-build"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>All 100 apps</h2>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search app&hellip;" aria-label="Search apps">
+    <select id="f-cat"><option value="">All categories</option></select>
+    <select id="f-gate"><option value="">All access</option></select>
+    <select id="f-mcp"><option value="">MCP: any</option><option value="yes">Has MCP</option><option value="no">No MCP</option></select>
+    <span class="count" id="rowcount"></span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th data-k="num">#</th><th data-k="app">App</th><th data-k="category">Category</th>
+        <th data-k="auth">Auth</th><th data-k="self_serve_or_gated">Access</th>
+        <th data-k="api_surface">API</th><th data-k="existing_mcp">MCP</th>
+        <th data-k="buildability_verdict">Buildable</th><th>Evidence</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:.7rem">
+    Sort by any column. The two red rows are apps the agent could not research on pass&nbsp;1 &mdash; shown, not hidden.
+  </p>
+</section>
+
+<section>
+  <h2>The agent</h2>
+  <p class="prose">
+    A real <b>MCP client</b>, not a REST wrapper: it opens a Model Context Protocol session against
+    Composio&rsquo;s hosted server over streamable HTTP and calls tools it discovers there at runtime.
+    The server exposes only Composio&rsquo;s meta&#8209;tool layer, so every underlying tool call is
+    routed through <code>COMPOSIO_MULTI_EXECUTE_TOOL</code>. Per app, three hops:
+  </p>
+
+  <div class="pipe">
+    <div class="step"><b>1 &middot; search</b>COMPOSIO_SEARCH_WEB</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>2 &middot; fetch</b>SEARCH_FETCH_URL_CONTENT</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>3 &middot; extract</b>SEARCH_GROQ_CHAT &rarr; strict JSON</div>
+  </div>
+  <p class="sub">100 apps &times; 3 hops, 6 pipelines in flight &mdash; 125&nbsp;s end to end.</p>
+
+  <div class="callout">
+    <p><b>The bug that cost the most time.</b> Batching many apps into one
+    <code>MULTI_EXECUTE_TOOL</code> call looked like the obvious optimisation. It silently truncates:
+    the moment a batch carries more than one tool call, every response collapses to a
+    <code>data_preview</code> stub instead of full <code>data</code>. The pipeline reported success and
+    produced nothing. <b>Fix:</b> one tool call per request, concurrency across apps instead of inside
+    the batch.</p>
+  </div>
+
+  <h3>Where a human was needed</h3>
+  <ul class="tight prose">
+    <li><b>Calibration.</b> Pass&nbsp;1 rated <em>100% of apps</em> &ldquo;Buildable today&rdquo; at &ldquo;High&rdquo; confidence. An LLM asked to judge feasibility from marketing&#8209;adjacent docs is relentlessly optimistic. A human had to notice the uniformity and write the skeptical rubric.</li>
+    <li><b>Arbitration.</b> Where the two passes disagreed, a human read the real docs. That is 43% of the graded cells &mdash; and where nearly all the errors live.</li>
+    <li><b>Category judgment.</b> 13 of 98 categories differ from the brief&rsquo;s buckets. Most are defensible (Snowflake as data, Devin as dev&#8209;infra); a few are plainly wrong (Paygent&nbsp;Connect as &ldquo;AI/Research&rdquo; &mdash; it is a payment gateway).</li>
+    <li><b>Getting unstuck.</b> The two Meta apps needed a human to supply the fallback doc URLs the agent could not search its way to.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Verification &mdash; and what it actually taught us</h2>
+  <p class="prose">
+    A 30&#8209;app sample, weighted toward the hard cases (every gated app, both failures, the thin&#8209;doc
+    obscurities, the category disputes), was re&#8209;researched by a <b>second pass with a different
+    angle</b> &mdash; a gating&#8209;focused query and a deliberately skeptical rubric &mdash; then graded
+    against a <b>hand&#8209;verified ground truth</b> built by reading the real docs.
+  </p>
+
+  <div class="callout crit">
+    <p><b>The uncomfortable result: a blind second pass does not make the agent more accurate.</b>
+    Skepticism just trades false optimism for false pessimism. It correctly gated Amazon&nbsp;SP&#8209;API
+    and PitchBook &mdash; and wrongly gated Salesforce and Klaviyo, which are genuinely self&#8209;serve.
+    Overall accuracy moved <span id="v-p1p2">&mdash;</span>. Re&#8209;running a model against itself is not verification.</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Per&#8209;field accuracy vs ground truth</h3>
+      <p class="cap">Pass&nbsp;1 &rarr; pass&nbsp;2. Honest: mostly a wash.</p>
+      <div class="tablewrap" style="border:0">
+        <table><thead><tr><th>Field</th><th style="text-align:right">Pass 1</th><th style="text-align:right">Pass 2</th></tr></thead>
+        <tbody id="v-fields"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Where the errors actually live</h3>
+      <p class="cap">Two passes, 120 graded cells, 4 decision fields.</p>
+      <div class="bars" id="v-agree"></div>
+      <p class="sub" style="margin-top:.9rem">
+        Where the passes <b>agree</b> they are <span id="v-agacc">&mdash;</span> accurate. Where they
+        <b>disagree</b>, neither is reliably right (pass&nbsp;1 wins <span id="v-d1">&mdash;</span>,
+        pass&nbsp;2 wins <span id="v-d2">&mdash;</span>). <b>Disagreement localises the errors.</b>
+      </p>
+    </div>
+  </div>
+
+  <h3>So the loop&rsquo;s real payoff is telling you where to look</h3>
+  <p class="prose">
+    Agreement is the trust signal. Send only the disagreements to a human, and accuracy climbs from
+    <b><span id="v-s1">&mdash;</span> to <span id="v-s3">&mdash;</span></b> while the human reads just
+    <span id="v-load">&mdash;</span> of the cells &mdash; not all of them.
+  </p>
+  <div class="card" style="max-width:720px">
+    <h3>Accuracy by stage</h3>
+    <p class="cap">Same 30&#8209;app sample, graded against hand&#8209;verified truth.</p>
+    <div class="bars" id="v-stages"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Hits &mdash; recovered failures</h3>
+      <p class="cap">Both Meta apps defeated pass&nbsp;1 with a repeatable HTTP&nbsp;501.</p>
+      <ul class="tight">
+        <li><b>WhatsApp Business</b> &mdash; search 501&rsquo;d again; recovered by <b>bypassing search</b> and fetching curated docs directly.</li>
+        <li><b>Threads (Meta)</b> &mdash; recovered simply by <b>reframing the query</b>; the 501 was triggered by the phrasing, not the domain.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Misses &mdash; shown honestly</h3>
+      <p class="cap">The ceiling of a two&#8209;pass automated approach.</p>
+      <ul class="tight">
+        <li><b><span id="v-bw">&mdash;</span> cells where both passes agreed and were both wrong.</b> A human never sees these, because nothing flags them. Only spot&#8209;checking agreements catches them.</li>
+        <li><b>Paygent Connect</b> &mdash; wrong in both passes. Thin, partly Japanese&#8209;language docs; both passes called a contact&#8209;sales payment gateway &ldquo;self&#8209;serve, buildable today&rdquo;.</li>
+        <li><b>existing_mcp</b> is the noisiest field &mdash; &ldquo;has an MCP&rdquo; blurs first&#8209;party vs community servers.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Proof &mdash; run it yourself</h2>
+  <p class="prose sub">Every number on this page is generated from the committed JSON outputs; the page is built by <code>build_page.py</code>, so it cannot drift from the data.</p>
+<pre><code>git clone &lt;repo&gt; &amp;&amp; cd composio-assignment
+python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+export COMPOSIO_MCP_API_KEY=&quot;ck_&hellip;&quot;      # from app.composio.dev
+
+.venv/bin/python agent/list_tools.py          # confirm the MCP server + its tools
+.venv/bin/python agent/research_agent.py      # pass 1 &rarr; data/pass1_results.json  (~125 s)
+.venv/bin/python agent/verify_agent.py        # pass 2 &rarr; data/pass2_sample.json   (~70 s)
+.venv/bin/python agent/score.py               # grade both &rarr; data/verification_report.json
+python build_page.py                          # rebuild this page</code></pre>
+  <p class="sub prose">
+    Outputs in the repo: <code>data/pass1_results.json</code> (all 100),
+    <code>data/pass2_sample.json</code> (30&#8209;app second pass),
+    <code>data/ground_truth.json</code> (hand&#8209;verified), and
+    <code>data/verification_report.json</code> (the grading above).
+  </p>
+</section>
+
+<footer>
+  <p>Research agent built on Composio&rsquo;s MCP server &middot; llama&#8209;3.3&#8209;70b for extraction &middot; Exa for search and fetch.
+  Every figure derives from the committed pipeline output. Two apps defeated pass&nbsp;1; both were recovered on pass&nbsp;2 and are shown as failures anyway.</p>
+</footer>
+</div>
+
+<script type="application/json" id="d-apps">[{"category":"CRM/Sales","one_liner":"Agentic AI CRM platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Mixed","gating_notes":"some features may require paid plan or approval","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://salesforce.com/","confidence":"High","app":"Salesforce","urls_used":["https://salesforce.com/","https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_oauth_and_connected_apps.htm","https://developer.salesforce.com/docs/platform/graphql/guide/authorization.html"],"num":1,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"Unites marketing, sales, and customer service","auth_methods":["OAuth2"],"self_serve_or_gated":"Mixed","gating_notes":"free tools available, but some features require contact with sales or a paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview","confidence":"High","app":"HubSpot","urls_used":["https://hubspot.com/","https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview","https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"],"num":2,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"Sales CRM and pipeline management","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Mixed","gating_notes":"14-day free trial, paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://pipedrive.readme.io/docs/core-api-concepts-about-pipedrive-api","confidence":"High","app":"Pipedrive","urls_used":["https://pipedrive.com/","https://pipedrive.readme.io/docs/core-api-concepts-about-pipedrive-api","https://pipedrive.readme.io/docs/getting-started"],"num":3,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"AI-powered CRM for sales teams","auth_methods":["OAuth2","API key","Basic"],"self_serve_or_gated":"Mixed","gating_notes":"free plan available, but some features may require paid plan or approval","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://attio.com/","confidence":"High","app":"Attio","urls_used":["https://attio.com/","https://docs.attio.com/rest-api/guides/authentication","https://github.com/kesslerio/attio-mcp-server/blob/main/docs/api/api-overview.md"],"num":4,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"Open source CRM for enterprise","auth_methods":["API key","OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://twenty.com/","confidence":"High","app":"Twenty","urls_used":["https://twenty.com/","https://docs.twenty.com/developers/extend/api","https://github.com/bcharleson/twenty-agent-cli/blob/main/docs/API-REFERENCE.md"],"num":5,"category_expected":"CRM/Sales"},{"category":"Productivity/PM","one_liner":"Work management platform","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://podio.com/","confidence":"High","app":"Podio","urls_used":["https://podio.com/","https://support.sharefile.com/s/article/Podio-MCP-Server-Integration-Guide-ShareFile-1778762090571","http://podio.github.io/podio-dotnet/authentication/"],"num":6,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"AI-powered sales CRM software","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://www.zoho.com/crm/developer/docs/api/v8/auth-request.html","confidence":"High","app":"Zoho CRM","urls_used":["https://zoho.com/crm","https://www.zoho.com/crm/developer/docs/api/v8/auth-request.html","https://www.zoho.com/crm/developer/docs/api/v8/openapi-specification.html"],"num":7,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"Sales CRM with automation and AI","auth_methods":["API key","OAuth2","Basic"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://close.com/","confidence":"High","app":"Close","urls_used":["https://close.com/","https://developer.close.com/api/overview","https://developer.close.com/topics/authentication/"],"num":8,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"CRM software for service businesses","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.copper.com/","confidence":"High","app":"Copper","urls_used":["https://copper.com/","https://developer.copper.com/","https://developer.copper.co/api-reference/authentication"],"num":9,"category_expected":"CRM/Sales"},{"category":"CRM/Sales","one_liner":"Deal management platform","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://api.docs.dealcloud.com/","confidence":"High","app":"DealCloud","urls_used":["https://api.docs.dealcloud.com/","https://api.docs.dealcloud.com/docs","https://salestools.club/apis/dealcloud"],"num":10,"category_expected":"CRM/Sales"},{"category":"Support/Helpdesk","one_liner":"AI-powered customer service platform","auth_methods":["OAuth2","API key","Basic"],"self_serve_or_gated":"Mixed","gating_notes":"some features require paid plan or approval","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.zendesk.com/api-reference/introduction/security-and-auth/","confidence":"High","app":"Zendesk","urls_used":["https://zendesk.com/","https://developer.zendesk.com/api-reference/introduction/security-and-auth/","https://developer.zendesk.com/documentation/api-basics/authentication/oauth-migration/"],"num":11,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"AI-powered helpdesk","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.intercom.com/docs/build-an-integration/learn-more/authentication","confidence":"High","app":"Intercom","urls_used":["https://intercom.com/","https://developers.intercom.com/docs/build-an-integration/learn-more/authentication","https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/setting-up-oauth"],"num":12,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"AI-powered customer service platform","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.freshdesk.com/api/","confidence":"High","app":"Freshdesk","urls_used":["https://freshdesk.com/","https://github.com/api-evangelist/freshdesk","https://github.com/api-evangelist/freshworks"],"num":13,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"Customer service platform with AI","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Mixed","gating_notes":"Some features require approval or paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://dev.frontapp.com/docs/oauth","confidence":"High","app":"Front","urls_used":["https://front.com/","https://dev.frontapp.com/docs/oauth","https://dev.frontapp.com/me/docs/authentication"],"num":14,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"AI-native B2B support platform","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"Gated","gating_notes":"paid plan, approval, contact-sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://usepylon.com/","confidence":"High","app":"Pylon","urls_used":["https://usepylon.com/","https://docs.usepylon.com/pylon-docs/developer/api/authentication","https://docs.usepylon.com/pylon-docs/integrations/pylon-mcp"],"num":15,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"Help desk software with AI chatbot","auth_methods":["OAuth2","API key","Bearer token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://liveagent.com/","confidence":"High","app":"LiveAgent","urls_used":["https://liveagent.com/","https://support.liveagent.com/647358-MCP-Integration-for-Agents","https://faq.liveagent.com/535002-LiveAgent-API-v1-vs-v3-Authentication-Differences-API-Key-Management-and-Resolving-403-Errors"],"num":16,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"AI support infrastructure for B2B teams","auth_methods":["API key","Token"],"self_serve_or_gated":"Mixed","gating_notes":"some features like full API access may require paid plan or approval","api_surface":"GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://plain.com/","confidence":"High","app":"Plain","urls_used":["https://plain.com/","https://www.plain.com/docs/graphql/sdk","https://plain.mintlify.app/graphql/introduction"],"num":17,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"Customer service software","auth_methods":["OAuth2","API key","Basic"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://helpscout.com/","confidence":"High","app":"Help Scout","urls_used":["https://helpscout.com/","https://developer.helpscout.com/mailbox-api/overview/authentication/","https://developer.helpscout.com/docs-api/"],"num":18,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"Conversational AI for ecommerce helpdesks","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan, contact sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.gorgias.com/reference/authentication","confidence":"High","app":"Gorgias","urls_used":["https://gorgias.com/","https://developers.gorgias.com/reference/introduction","https://developers.gorgias.com/reference/authentication"],"num":19,"category_expected":"Support/Helpdesk"},{"category":"Support/Helpdesk","one_liner":"Customer experience AI for support","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"paid plan or contact sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.gladly.com/rest/index.html","confidence":"High","app":"Gladly","urls_used":["https://gladly.com/","https://developer.gladly.com/rest/index.html","https://help.gladly.com/developer-tutorials/docs/app-platform-apps-developement"],"num":20,"category_expected":"Support/Helpdesk"},{"category":"Communications","one_liner":"Team collaboration platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://slack.com/","confidence":"High","app":"Slack","urls_used":["https://slack.com/","https://docs.slack.dev/authentication/","https://github.com/slackhq/slack-api-docs/blob/master/page_oauth.md"],"num":21,"category_expected":"Communications"},{"category":"Communications","one_liner":"Cloud communication platform for AI and API","auth_methods":["Basic","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://www.twilio.com/docs/usage/requests-to-twilio.md","confidence":"High","app":"Twilio","urls_used":["https://twilio.com/","https://www.twilio.com/docs/usage/requests-to-twilio.md","https://www.twilio.com/docs/iam/api"],"num":22,"category_expected":"Communications"},{"category":"Communications","one_liner":"Team communication and collaboration platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://www.zoho.com/cliq/help/restapi/v3/introduction/","confidence":"High","app":"Zoho Cliq","urls_used":["https://zoho.com/cliq","https://www.zoho.com/cliq/help/restapi/v3/introduction/","https://www.zoho.com/cliq/help/restapi/v2/introduction/"],"num":23,"category_expected":"Communications"},{"category":"Communications","one_liner":"Lark provides APIs for communication and collaboration","auth_methods":["Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://open.larksuite.com/","confidence":"High","app":"Lark (Larksuite)","urls_used":["https://open.larksuite.com/","https://open.larksuite.com/document/server-docs/getting-started/getting-started","https://open.larksuite.com/document/home/introduction-to-scope-and-authorization/access-credentials"],"num":24,"category_expected":"Communications"},{"category":"Communications","one_liner":"Business communication tool","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Narrow","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://pumble.com/","confidence":"High","app":"Pumble","urls_used":["https://pumble.com/","https://pumble.com/help/integrations/automation-workflow-integrations/api-keys-integration/","https://cake-com.github.io/pumble-node-sdk/authorization.html"],"num":25,"category_expected":"Communications"},{"category":"Communications","one_liner":"Group chat and community platform","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://discord.com/ and https://docs.discord.com/developers/reference","confidence":"High","app":"Discord","urls_used":["https://discord.com/","https://docs.discord.com/developers/reference","https://github.com/discord/discord-api-docs/blob/f5f9f1cb/developers/reference.mdx"],"num":26,"category_expected":"Communications"},{"category":"Communications","one_liner":"Messaging platform with APIs","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://core.telegram.org/api","confidence":"High","app":"Telegram","urls_used":["https://core.telegram.org/api","https://core.telegram.org/","https://core.telegram.org/bots/API"],"num":27,"category_expected":"Communications"},{"app":"WhatsApp Business","error":"search_error: {\"data\":{\"results\":[{\"response\":{\"successful\":false,\"data\":{\"message\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\",\"status_code\":501},\"error\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\"},\"error\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\",\"tool_slug\":\"COMPOSIO_SEARCH_WEB\",\"index\":0}],\"total_count\":1,\"success_count\":0,\"error_count\":1},\"error\":\"1 out of 1 tools failed\",\"log_id\":\"log_fuMQZ_AXynRe\",\"successful\":false}","num":28,"category_expected":"Communications"},{"category":"Communications","one_liner":"Cloud-based phone system and call center platform","auth_methods":["OAuth2","Basic"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://aircall.io/","confidence":"High","app":"Aircall","urls_used":["https://aircall.io/","https://support.aircall.io/en-gb/articles/10375355327517","https://dlthub.com/context/source/aircall"],"num":29,"category_expected":"Communications"},{"category":"Communications","one_liner":"Cloud communication APIs","auth_methods":["Basic","API key","JSON Web Token (JWT)"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.vonage.com/","confidence":"High","app":"Vonage","urls_used":["https://developer.vonage.com/","https://developer.vonage.com/en/getting-started/concepts/authentication","https://developer.vonage.com/en/getting-started/overview"],"num":30,"category_expected":"Communications"},{"category":"Marketing/Ads","one_liner":"Create and manage ads on Google","auth_methods":["OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"requires developer token and OAuth 2.0 credentials","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.google.com/google-ads/api/rest/auth","confidence":"High","app":"Google Ads","urls_used":["https://developers.google.com/google-ads","https://developers.google.com/google-ads/api/rest/auth","https://developers.google.com/google-ads/api/docs/api-policy/developer-token"],"num":31,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"Manage Meta ad campaigns","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Mixed","gating_notes":"paid plan, approval, contact-sales for some features","api_surface":"GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.facebook.com/docs/marketing-apis","confidence":"High","app":"Meta Ads","urls_used":["https://developers.facebook.com/docs/marketing-apis","https://github.com/richardpowellus/meta-ads-mcp-server","https://github.com/bertramdev/MetaAdsMCP"],"num":32,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"Manage LinkedIn ad campaigns","auth_methods":["OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"Development tier has limited access, Standard tier requires separate application","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/getting-started?view=li-lms-2026-05","confidence":"High","app":"LinkedIn Ads","urls_used":["https://learn.microsoft.com/linkedin/marketing","https://learn.microsoft.com/en-us/linkedin/marketing/tips-to-get-started?view=li-lms-2026-04","https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/getting-started?view=li-lms-2026-05"],"num":33,"category_expected":"Marketing/Ads"},{"category":"CRM/Sales","one_liner":"CRM and sales platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://github.com/GoHighLevel/highlevel-api-docs","confidence":"High","app":"GoHighLevel","urls_used":["https://highlevel.stoplight.io/","https://github.com/GoHighLevel/highlevel-api-docs","https://github.com/keith-wohnv/GHL-API-Docs"],"num":34,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"Intelligent marketing tools","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://mailchimp.com/developer","confidence":"High","app":"Mailchimp","urls_used":["https://mailchimp.com/developer","https://mailchimp.com/developer/marketing/docs/fundamentals/","https://mailchimp.com/developer/marketing/guides/access-user-data-oauth-2/"],"num":35,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"Personalized marketing automation","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.klaviyo.com/","confidence":"High","app":"Klaviyo","urls_used":["https://developers.klaviyo.com/","https://developers.klaviyo.com/en/docs/authenticate_","https://developers.klaviyo.com/en/v2026-01-15/docs/set_up_oauth"],"num":36,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"All-in-one platform for online business","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.systeme.io/reference/api","confidence":"High","app":"systeme.io","urls_used":["https://systeme.io/","https://developer.systeme.io/reference/api","https://help.systeme.io/article/9489-how-to-use-systeme-ios-mcp"],"num":37,"category_expected":"Marketing/Ads"},{"category":"Marketing/Ads","one_liner":"Integrate with Pinterest for ads, content, and analytics","auth_methods":["OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan or approval required for access","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.pinterest.com/","confidence":"High","app":"Pinterest","urls_used":["https://developers.pinterest.com/","https://developers.pinterest.com/docs/getting-started/authentication/","https://developers.pinterest.com/docs/overview/welcome/"],"num":38,"category_expected":"Marketing/Ads"},{"app":"Threads (Meta)","error":"search_error: {\"data\":{\"results\":[{\"response\":{\"successful\":false,\"data\":{\"message\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\",\"status_code\":501},\"error\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\"},\"error\":\"Search request failed (HTTP 501): Sorry, we are unable to generate a response for this query with the available information.\",\"tool_slug\":\"COMPOSIO_SEARCH_WEB\",\"index\":0}],\"total_count\":1,\"success_count\":0,\"error_count\":1},\"error\":\"1 out of 1 tools failed\",\"log_id\":\"log_ybFCKz287oB9\",\"successful\":false}","num":39,"category_expected":"Marketing/Ads"},{"category":"Communications","one_liner":"Send email at scale","auth_methods":["API key","Basic"],"self_serve_or_gated":"Mixed","gating_notes":"some features require contact with sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://sendgrid.com/","confidence":"High","app":"SendGrid","urls_used":["https://sendgrid.com/","https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/authentication","https://static0.twilio.com/docs/sendgrid/for-developers/sending-email/upgrade-your-authentication-method-to-api-keys"],"num":40,"category_expected":"Marketing/Ads"},{"category":"Ecommerce","one_liner":"Ecommerce platform","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://shopify.dev/","confidence":"High","app":"Shopify","urls_used":["https://shopify.dev/","https://shopify.dev/docs/apps/build/authentication-authorization","https://shopify.dev/docs/api/usage/authentication"],"num":41,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Ecommerce plugin for WordPress","auth_methods":["API key","OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://woocommerce.com/document/woocommerce-rest-api","confidence":"High","app":"WooCommerce","urls_used":["https://woocommerce.com/document/woocommerce-rest-api","https://developer.woocommerce.com/docs/apis/rest-api/authentication/","https://developer.woocommerce.com/docs/apis/rest-api/"],"num":42,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Ecommerce platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.bigcommerce.com/","confidence":"High","app":"BigCommerce","urls_used":["https://developer.bigcommerce.com/","https://developer-center-bigcommerce-dx.vercel.app/docs/start/authentication/api-accounts","https://developer-center-bigcommerce-dx.vercel.app/docs/start/authentication"],"num":43,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Ecommerce platform with RESTful APIs","auth_methods":["OAuth2"],"self_serve_or_gated":"Mixed","gating_notes":"some features may require paid plan or approval","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.salesforce.com/docs/commerce/b2c-commerce/guide/scapi-get-started.html","confidence":"High","app":"Salesforce Commerce Cloud","urls_used":["https://developer.salesforce.com/docs/commerce","https://developer.salesforce.com/docs/commerce/b2c-commerce/guide/scapi-get-started.html","https://developer.salesforce.com/docs/commerce/pwa-kit-managed-runtime/guide/scapi-get-started.html"],"num":44,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Ecommerce platform for B2B and B2C","auth_methods":["OAuth2","Token","Basic"],"self_serve_or_gated":"Mixed","gating_notes":"some features gated for PaaS customers","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.adobe.com/commerce","confidence":"High","app":"Magento (Adobe Commerce)","urls_used":["https://developer.adobe.com/commerce","https://developer.adobe.com/commerce/webapi/get-started/","https://developer.adobe.com/commerce/webapi/get-started/authentication/gs-authentication-oauth"],"num":45,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Build custom sites and integrate with 3rd party tools","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Mixed","gating_notes":"Some features require paid plan (e.g. Commerce Advanced)","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.squarespace.com/","confidence":"High","app":"Squarespace","urls_used":["https://developers.squarespace.com/","https://commerce-apis.squarespace.com/commerce-apis/authentication-and-permissions","https://developers.squarespace.com/commerce-apis/oauth"],"num":46,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Ecommerce platform with API","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://api-docs.ecwid.com/","confidence":"High","app":"Ecwid","urls_used":["https://api-docs.ecwid.com/","https://docs.ecwid.com/api-reference","https://docs.ecwid.com/get-started/make-your-first-api-request"],"num":47,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Sells products directly to customers","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://gumroad.com/api","confidence":"High","app":"Gumroad","urls_used":["https://gumroad.com/api","https://mintlify.wiki/antiwork/gumroad/api/overview","https://rollout.com/integration-guides/gumroad/api-essentials"],"num":48,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"Amazon Selling Partner API","auth_methods":["OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"registration and authorization required","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer-docs.amazon.com/sp-api","confidence":"High","app":"Amazon Selling Partner","urls_used":["https://developer-docs.amazon.com/sp-api","https://developer-docs.amazon.com/sp-api/docs/connecting-to-the-selling-partner-api","https://developer-docs.amazon.com/sp-api/docs/authorize-public-applications"],"num":49,"category_expected":"Ecommerce"},{"category":"Ecommerce","one_liner":"All-in-one software for digital businesses","auth_methods":["API key"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan, contact sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://fanbasis.com/","confidence":"High","app":"fanbasis","urls_used":["https://fanbasis.com/","https://github.com/subtain-haider/laravel-payments/blob/main/docs/gateways/fanbasis.md","https://registry.npmjs.org/%40fanbasis%2Fcheckout-sdk"],"num":50,"category_expected":"Ecommerce"},{"category":"Data/SEO/Scraping","one_liner":"Provides SEO and marketing data","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.dataforseo.com/","confidence":"High","app":"DataForSEO","urls_used":["https://docs.dataforseo.com/","https://docs.dataforseo.com/v3/","https://dataforseo.com/blog/a-kickstart-guide-to-using-dataforseo-apis"],"num":51,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"SE Ranking API for SEO data access","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://help.seranking.com/hc/en-us/articles/22447958135068-Getting-Started-with-SE-Ranking-s-API","confidence":"High","app":"SE Ranking","urls_used":["https://seranking.com/api","https://help.seranking.com/hc/en-us/articles/22447958135068-Getting-Started-with-SE-Ranking-s-API","https://seranking.com/api/project/getting-started/"],"num":52,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Access marketing and search data","auth_methods":["API key"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://ahrefs.com/api","confidence":"High","app":"Ahrefs","urls_used":["https://ahrefs.com/api","https://docs.ahrefs.com/en/mcp/docs/introduction","https://docs.ahrefs.com/"],"num":53,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Web scraping platform","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.mrscraper.com/","confidence":"High","app":"MrScraper","urls_used":["https://docs.mrscraper.com/","https://mrscraper.com/ai-api","https://docs.mrscraper.com/docs/api/authentication"],"num":54,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Web scraping and automation platform","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.apify.com/api/v2","confidence":"High","app":"Apify","urls_used":["https://docs.apify.com/","https://docs.apify.com/api/v2","https://docs.apify.com/platform/integrations/api.md"],"num":55,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Web scraping and crawling API","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://firecrawl.dev/","confidence":"High","app":"Firecrawl","urls_used":["https://firecrawl.dev/","https://docs.firecrawl.dev/mcp-server","http://docs.firecrawl.dev/api-reference/endpoint/scrape"],"num":56,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Web data extraction platform","auth_methods":["API key","Token"],"self_serve_or_gated":"Mixed","gating_notes":"Some features require contact with sales or a paid plan","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://brightdata.com/","confidence":"High","app":"Bright Data","urls_used":["https://brightdata.com/","https://docs.brightdata.com/api-reference/authentication","https://docs.brightdata.com/api-reference/SDK"],"num":57,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"Finds social media accounts by username","auth_methods":["Other"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"Limited/Undocumented","api_breadth":"Narrow","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://github.com/sherlock-project/sherlock","confidence":"High","app":"Sherlock","urls_used":["https://github.com/sherlock-project/sherlock","https://doccompiler.ai/api/v1/jobs/shared/job_1776340060841_8538f0b5/download/sherlock-project__sherlock__AdminGuide.pdf","https://github.com/Burnsedia/sherlock-mcp/blob/master/README.md"],"num":58,"category_expected":"Data/SEO/Scraping"},{"category":"Data/SEO/Scraping","one_liner":"B2B data solution for contact enrichment","auth_methods":["API key"],"self_serve_or_gated":"Gated","gating_notes":"paid plan, contact sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.waterfall.io/v1/introduction","confidence":"High","app":"Waterfall.io","urls_used":["https://waterfall.io/","https://docs.waterfall.io/v1/introduction","https://docs.waterfall.io/llms.txt"],"num":59,"category_expected":"Data/SEO/Scraping"},{"category":"CRM/Sales","one_liner":"AI-powered sales and marketing automation","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Narrow","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://clay.com/","confidence":"High","app":"Clay","urls_used":["https://clay.com/","https://integrations.sh/clay.com/","https://apigene.ai/mcp/official/clay"],"num":60,"category_expected":"Data/SEO/Scraping"},{"category":"Dev/Infra","one_liner":"GitHub API for integrations and automation","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.github.com/rest","confidence":"High","app":"GitHub","urls_used":["https://docs.github.com/rest","https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api?apiVersion=2026-03-10","https://github.com/github/docs/blob/main/content/graphql/guides/forming-calls-with-graphql.md"],"num":61,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Platform for building and deploying apps","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://vercel.com/docs/rest-api","confidence":"High","app":"Vercel","urls_used":["https://vercel.com/docs/rest-api","https://vercel.com/docs/integrations/create-integration/vercel-api-integrations","https://vercel.com/docs/agent-resources/vercel-mcp"],"num":62,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Manages atomic deploys of sites and apps","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.netlify.com/api","confidence":"High","app":"Netlify","urls_used":["https://docs.netlify.com/api","https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api","https://open-api.netlify.com/"],"num":63,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Cloudflare API for infrastructure management","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.cloudflare.com/api","confidence":"High","app":"Cloudflare","urls_used":["https://developers.cloudflare.com/api","https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/","https://developers.cloudflare.com/fundamentals/api/how-to/make-api-calls/"],"num":64,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Open-source Firebase alternative","auth_methods":["OAuth2","API key","Basic","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://supabase.com/docs","confidence":"High","app":"Supabase","urls_used":["https://supabase.com/docs","https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication","https://supabase.com/docs/guides/auth/oauth-server"],"num":65,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Graph database platform","auth_methods":["OAuth2","Basic","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://neo4j.com/docs/aura/api/authentication/","confidence":"High","app":"Neo4j","urls_used":["https://neo4j.com/docs/api","https://neo4j.com/docs/aura/api/authentication/","https://neo4j.com/graphacademy/training-graphql-apis/04-graphql-apis-auth/"],"num":66,"category_expected":"Dev/Infra"},{"category":"Data/SEO/Scraping","one_liner":"Cloud-based data warehousing platform","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan or contact sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.snowflake.com/","confidence":"High","app":"Snowflake","urls_used":["https://docs.snowflake.com/","https://docs.snowflake.com/en/en/developer-guide/snowflake-rest-api/authentication","https://docs.snowflake.com/en/developer-guide/sql-api/authenticating"],"num":67,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"MongoDB Atlas API","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://mongodb.com/docs/atlas/api","confidence":"High","app":"MongoDB Atlas","urls_used":["https://mongodb.com/docs/atlas/api","https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/2025-03-12/","https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/2025-03-12.md"],"num":68,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Monitoring and analytics platform","auth_methods":["API key","Token"],"self_serve_or_gated":"Mixed","gating_notes":"some features may require paid plan or approval","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.datadoghq.com/api/","confidence":"High","app":"Datadog","urls_used":["https://docs.datadoghq.com/api","https://docs.datadoghq.com/api/latest.md","https://www.datadoghq.com/blog/datadog-api-authentication/"],"num":69,"category_expected":"Dev/Infra"},{"category":"Dev/Infra","one_liner":"Error tracking and monitoring","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.sentry.io/api","confidence":"High","app":"Sentry","urls_used":["https://docs.sentry.io/api","https://docs.sentry.io/api.md","https://sentry.io/docs/api/user/"],"num":70,"category_expected":"Dev/Infra"},{"category":"Productivity/PM","one_liner":"Connects workspace to external tools","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Mixed","gating_notes":"Public connections require Notion security review for Marketplace listing","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.notion.com/","confidence":"High","app":"Notion","urls_used":["https://developers.notion.com/","https://developers.notion.com/guides/get-started/overview","https://developers.notion.com/reference/intro"],"num":71,"category_expected":"Productivity/PM"},{"category":"CRM/Sales","one_liner":"Cloud-based database and project management","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://airtable.com/developers","confidence":"High","app":"Airtable","urls_used":["https://airtable.com/developers","https://airtable.com/developers/web/api/authentication","https://airtable.com/developers/web/api/introduction"],"num":72,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Project management tool","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.linear.app/","confidence":"High","app":"Linear","urls_used":["https://developers.linear.app/","https://linear.app/developers/graphql?noRedirect=1","https://linear.app/docs/mcp"],"num":73,"category_expected":"Productivity/PM"},{"category":"Dev/Infra","one_liner":"Project management and issue tracking","auth_methods":["OAuth2","Basic","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST+GraphQL","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.atlassian.com/cloud/jira/software/rest/intro/","confidence":"High","app":"Jira","urls_used":["https://developer.atlassian.com/","https://developer.atlassian.com/cloud/jira/software/rest/intro/","https://developer.atlassian.com/platform/atlassian-graphql-api/graphql/"],"num":74,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Task and workflow management","auth_methods":["OAuth2","API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.asana.com/","confidence":"High","app":"Asana","urls_used":["https://developers.asana.com/","https://developers.asana.com/docs/authentication","https://developers.asana.com/docs/personal-access-token"],"num":75,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Work operating system","auth_methods":["API key","OAuth 2.1","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"GraphQL","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.monday.com/","confidence":"High","app":"Monday.com","urls_used":["https://developer.monday.com/","https://developer.monday.com/api-reference/docs/build-on-monday-with-ai","https://developer.monday.com/api-reference/docs/authentication"],"num":76,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Task management and team productivity","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://clickup.com/api","confidence":"High","app":"ClickUp","urls_used":["https://clickup.com/api","https://developer.clickup.com/docs/authentication","https://developer.clickup.com/reference/getauthorizeduser"],"num":77,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Interact with Coda docs programmatically","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://coda.io/developers","confidence":"High","app":"Coda","urls_used":["https://coda.io/developers","https://coda.io/apis/v1/openapi.yaml","https://coda.io/@oleg/getting-started-guide-coda-api/start-here-5"],"num":78,"category_expected":"Productivity/PM"},{"category":"Productivity/PM","one_liner":"Project management and team collaboration","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.smartsheet.com/api/smartsheet/guides/basics/authentication","confidence":"High","app":"Smartsheet","urls_used":["https://smartsheet.com/developers","https://developers.smartsheet.com/api/smartsheet/guides/basics/authentication","https://developers.smartsheet.com/api/smartsheet/guides/getting-started"],"num":79,"category_expected":"Productivity/PM"},{"category":"Finance/Fintech","one_liner":"Time tracking and invoicing app","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://help.getharvest.com/api-v2","confidence":"High","app":"Harvest","urls_used":["https://help.getharvest.com/api-v2","https://help.getharvest.com/api-v2/authentication-api/authentication/authentication/","https://help.getharvest.com/api-v2/introduction/overview/general/"],"num":80,"category_expected":"Productivity/PM"},{"category":"Finance/Fintech","one_liner":"Payment processing platform","auth_methods":["API key","Basic"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://stripe.com/docs/api","confidence":"High","app":"Stripe","urls_used":["https://stripe.com/docs/api","https://docs.stripe.com/api?api-version=2024-11-20.acacia","https://docs.stripe.com/api/authentication?api-version=2026-04-22.dahlia"],"num":81,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Connects bank accounts for transfers and data","auth_methods":["API key","Other"],"self_serve_or_gated":"Gated","gating_notes":"paid plan, approval, contact-sales, completing application and company profile","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://plaid.com/docs","confidence":"High","app":"Plaid","urls_used":["https://plaid.com/docs","https://plaid.com/docs/api/index.html.md","https://plaid.com/docs/auth/add-to-app/"],"num":82,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Cryptocurrency exchange API","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.binance.com/docs/binance-spot-api-docs/faqs/api_key_types","confidence":"High","app":"Binance","urls_used":["https://binance-docs.github.io/","https://developers.binance.com/docs/binance-spot-api-docs/faqs/api_key_types","https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md"],"num":83,"category_expected":"Finance/Fintech"},{"category":"AI/Research/Media","one_liner":"Meters AI costs per user","auth_methods":["API key","Bearer token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Narrow","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.paygent.to/","confidence":"High","app":"Paygent Connect","urls_used":["https://paygent.com/","https://docs.paygent.to/","https://docs.paygent.to/reference/api-reference/"],"num":84,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Forensic FX audit and transaction analysis","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Mixed","gating_notes":"Paid plan or approval may be required for full access","api_surface":"REST","api_breadth":"Narrow","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://glama.ai/mcp/connectors/io.github.Ipayx-stellar/fx-audit","confidence":"High","app":"iPayX","urls_used":["https://ipayx.ai/docs","https://glama.ai/mcp/connectors/io.github.Ipayx-stellar/fx-audit","https://apitomcp.ai/"],"num":85,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Accounting tools for small businesses","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.intuit.com/app/developer/qbo/docs/develop","confidence":"High","app":"QuickBooks","urls_used":["https://developer.intuit.com/","https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization","https://developer.intuit.com/app/developer/qbo/docs/develop"],"num":86,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Cloud accounting platform","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.xero.com/","confidence":"High","app":"Xero","urls_used":["https://developer.xero.com/","https://developer.xero.com/faq/getting-started","https://developer.xero.com/faq"],"num":87,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Unified spend platform with corporate cards and expense management","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"Gated","gating_notes":"paid plan, approval, contact-sales","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developer.brex.com/","confidence":"High","app":"Brex","urls_used":["https://developer.brex.com/","https://developer.brex.com/guides/authentication","https://developer.brex.com/docs/mcp"],"num":88,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Ramp provides corporate cards and expense management","auth_methods":["Other"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan or approval may be required for access to certain features","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.ramp.com/","confidence":"High","app":"Ramp","urls_used":["https://docs.ramp.com/","https://docs.ramp.com/developer-api/","https://developer-docs.ramp.com/developer-api/v1"],"num":89,"category_expected":"Finance/Fintech"},{"category":"Finance/Fintech","one_liner":"Private market data and research platform","auth_methods":["API key","Token"],"self_serve_or_gated":"Gated","gating_notes":"Paid plan, contact sales for API access","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://pitchbook.com/","confidence":"High","app":"PitchBook","urls_used":["https://pitchbook.com/","https://dlthub.com/context/source/pitchbook-api","https://apigene.ai/mcp/official/pitchbook"],"num":90,"category_expected":"Finance/Fintech"},{"category":"AI/Research/Media","one_liner":"AI-powered notebook app","auth_methods":["Other"],"self_serve_or_gated":"Gated","gating_notes":"requires Google account and possibly other approvals","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://github.com/gnh1201/notebooklm-rest-api","confidence":"High","app":"NotebookLM","urls_used":["https://cloud.google.com/gemini","https://github.com/gnh1201/notebooklm-rest-api","https://github.com/HenriqueCosta05/notebooklm-ts-api/blob/main/README.md"],"num":91,"category_expected":"AI/Research/Media"},{"category":"AI/Research/Media","one_liner":"AI-powered meeting notes","auth_methods":["Token","API key"],"self_serve_or_gated":"Gated","gating_notes":"Enterprise plan required for API access","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://help.otter.ai/hc/en-us/articles/36130822688279-Otter-ai-Public-API","confidence":"High","app":"Otter AI","urls_used":["https://help.otter.ai/","https://help.otter.ai/hc/en-us/articles/36130822688279-Otter-ai-Public-API","https://www.otterab.com/api-docs"],"num":92,"category_expected":"AI/Research/Media"},{"category":"CRM/Sales","one_liner":"AI meeting notes and summaries","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Narrow","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://developers.fathom.ai/api-overview","confidence":"High","app":"Fathom","urls_used":["https://fathom.video/","https://developers.fathom.ai/api-overview","https://developers.fathom.ai/quickstart"],"num":93,"category_expected":"AI/Research/Media"},{"category":"AI/Research/Media","one_liner":"AI for research, searches 250M+ papers","auth_methods":["OAuth2","API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://consensus.app/","confidence":"High","app":"Consensus","urls_used":["https://consensus.app/","https://docs.consensus.app/docs/mcp","https://apigene.ai/mcp/official/consensus"],"num":94,"category_expected":"AI/Research/Media"},{"category":"AI/Research/Media","one_liner":"AI document parsing platform","auth_methods":["API key"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":false,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://reducto.ai/","confidence":"High","app":"Reducto","urls_used":["https://reducto.ai/","https://docs.reducto.ai/agent-guide","https://docs.reducto.ai/sdk/python/overview"],"num":95,"category_expected":"AI/Research/Media"},{"category":"Dev/Infra","one_liner":"AI software engineer for teams","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://docs.devin.ai/","confidence":"High","app":"Devin","urls_used":["https://docs.devin.ai/","https://docs.devin.ai/api-reference/authentication","https://docs.devin.ai/work-with-devin/devin-mcp"],"num":96,"category_expected":"AI/Research/Media"},{"category":"AI/Research/Media","one_liner":"AI-powered image and video generation","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://higgsfield.ai/cli","confidence":"High","app":"higgsfield","urls_used":["https://higgsfield.ai/cli","https://higgsfield.ai/mcp?fp_sid=mcp&fpr=3066","https://mcp.directory/blog/higgsfield-mcp-guide"],"num":97,"category_expected":"AI/Research/Media"},{"category":"Dev/Infra","one_liner":"Generates diagrams from Mermaid files","auth_methods":["Token","Other"],"self_serve_or_gated":"Mixed","gating_notes":"Some features require Mermaid Chart account and token","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://github.com/mermaid-js/mermaid-cli","confidence":"High","app":"Mermaid CLI","urls_used":["https://github.com/mermaid-js/mermaid-cli","https://mermaid.ai/docs/ai/mcp-server","https://growthengineer.ai/mcp-servers/mermaid-chart"],"num":98,"category_expected":"AI/Research/Media"},{"category":"Data/SEO/Scraping","one_liner":"Extracts YouTube transcripts via API","auth_methods":["API key","Token"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Broad","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://transcriptapi.com/","confidence":"High","app":"YouTube Transcript","urls_used":["https://transcriptapi.com/","https://www.youtubetranscript.dev/api-docs","https://www.youtubetranscript.dev/resources/mcp-server"],"num":99,"category_expected":"AI/Research/Media"},{"category":"AI/Research/Media","one_liner":"AI notetaker for meetings","auth_methods":["OAuth2"],"self_serve_or_gated":"Self-serve","gating_notes":"","api_surface":"REST","api_breadth":"Narrow","existing_mcp":true,"buildability_verdict":"Buildable today","blocker":"","evidence_url":"https://grain.com/","confidence":"High","app":"Grain","urls_used":["https://grain.com/","https://docs.grainql.com/ai-tools/mcp/overview","https://docs.grainql.com/ai-tools/mcp/security"],"num":100,"category_expected":"AI/Research/Media"}]</script>
+<script type="application/json" id="d-report">{"sample_size":30,"per_field":{"fields":["auth_primary","self_serve_or_gated","api_surface","existing_mcp","buildability_verdict"],"pass1_overall":68.0,"pass1_by_field":{"auth_primary":86.7,"self_serve_or_gated":60.0,"api_surface":80.0,"existing_mcp":60.0,"buildability_verdict":53.3},"pass2_overall":66.7,"pass2_by_field":{"auth_primary":76.7,"self_serve_or_gated":53.3,"api_surface":86.7,"existing_mcp":63.3,"buildability_verdict":53.3},"note":"Blind skeptical pass 2 does not beat pass 1 on its own -- it trades false-optimism for false-pessimism. The value is in the agreement analysis below."},"agreement_analysis":{"core_fields":["self_serve_or_gated","api_surface","existing_mcp","buildability_verdict"],"total_cells":120,"agree_cells":68,"agree_accuracy_pct":79.4,"agree_both_wrong":14,"disagree_cells":52,"disagree_pct":43.3,"disagree_pass1_right":22,"disagree_pass2_right":23,"disagree_neither_right":7},"accuracy_by_stage":{"stage1_pass1_alone_pct":63.3,"stage2_blind_pass2_pct":64.2,"stage3_agreement_plus_human_pct":88.3,"human_review_load_pct":43.3,"residual_error_note":"14 cells where BOTH passes agreed but were both wrong -- the honest ceiling of a 2-pass automated approach; only spot-checking agreements catches these."},"pass1_failures_recovered_by_pass2":["WhatsApp Business"],"disagreements":[{"num":1,"app":"Salesforce","field":"self_serve_or_gated","pass1":"Mixed","pass2":"Gated","truth":"Self-serve","resolved_to":"neither"},{"num":1,"app":"Salesforce","field":"api_surface","pass1":"REST+GraphQL","pass2":"REST","truth":"REST+GraphQL","resolved_to":"pass1"},{"num":1,"app":"Salesforce","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":2,"app":"HubSpot","field":"self_serve_or_gated","pass1":"Mixed","pass2":"Gated","truth":"Self-serve","resolved_to":"neither"},{"num":2,"app":"HubSpot","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":10,"app":"DealCloud","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":11,"app":"Zendesk","field":"self_serve_or_gated","pass1":"Mixed","pass2":"Gated","truth":"Self-serve","resolved_to":"neither"},{"num":11,"app":"Zendesk","field":"existing_mcp","pass1":true,"pass2":false,"truth":false,"resolved_to":"pass2"},{"num":11,"app":"Zendesk","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":19,"app":"Gorgias","field":"self_serve_or_gated","pass1":"Gated","pass2":"Mixed","truth":"Self-serve","resolved_to":"neither"},{"num":19,"app":"Gorgias","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":21,"app":"Slack","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Gated","truth":"Self-serve","resolved_to":"pass1"},{"num":21,"app":"Slack","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":28,"app":"WhatsApp Business","field":"self_serve_or_gated","pass1":null,"pass2":"Gated","truth":"Gated","resolved_to":"pass2"},{"num":28,"app":"WhatsApp Business","field":"api_surface","pass1":null,"pass2":"REST","truth":"REST","resolved_to":"pass2"},{"num":28,"app":"WhatsApp Business","field":"existing_mcp","pass1":null,"pass2":false,"truth":false,"resolved_to":"pass2"},{"num":28,"app":"WhatsApp Business","field":"buildability_verdict","pass1":null,"pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":33,"app":"LinkedIn Ads","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":36,"app":"Klaviyo","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Mixed","truth":"Self-serve","resolved_to":"pass1"},{"num":36,"app":"Klaviyo","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":39,"app":"Threads (Meta)","field":"self_serve_or_gated","pass1":null,"pass2":"Gated","truth":"Gated","resolved_to":"pass2"},{"num":39,"app":"Threads (Meta)","field":"api_surface","pass1":null,"pass2":"REST","truth":"REST","resolved_to":"pass2"},{"num":39,"app":"Threads (Meta)","field":"existing_mcp","pass1":null,"pass2":true,"truth":false,"resolved_to":"neither"},{"num":39,"app":"Threads (Meta)","field":"buildability_verdict","pass1":null,"pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":41,"app":"Shopify","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Mixed","truth":"Self-serve","resolved_to":"pass1"},{"num":41,"app":"Shopify","field":"existing_mcp","pass1":true,"pass2":false,"truth":true,"resolved_to":"pass1"},{"num":41,"app":"Shopify","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":49,"app":"Amazon Selling Partner","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":50,"app":"fanbasis","field":"api_surface","pass1":"REST","pass2":"Limited/Undocumented","truth":"Limited/Undocumented","resolved_to":"pass2"},{"num":50,"app":"fanbasis","field":"buildability_verdict","pass1":"Buildable today","pass2":"Blocked","truth":"Blocked","resolved_to":"pass2"},{"num":53,"app":"Ahrefs","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":56,"app":"Firecrawl","field":"existing_mcp","pass1":true,"pass2":false,"truth":true,"resolved_to":"pass1"},{"num":59,"app":"Waterfall.io","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":61,"app":"GitHub","field":"api_surface","pass1":"REST+GraphQL","pass2":"REST","truth":"REST+GraphQL","resolved_to":"pass1"},{"num":61,"app":"GitHub","field":"existing_mcp","pass1":true,"pass2":false,"truth":true,"resolved_to":"pass1"},{"num":67,"app":"Snowflake","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":71,"app":"Notion","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":74,"app":"Jira","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Gated","truth":"Self-serve","resolved_to":"pass1"},{"num":74,"app":"Jira","field":"api_surface","pass1":"REST+GraphQL","pass2":"REST","truth":"REST","resolved_to":"pass2"},{"num":74,"app":"Jira","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":85,"app":"iPayX","field":"self_serve_or_gated","pass1":"Mixed","pass2":"Gated","truth":"Gated","resolved_to":"pass2"},{"num":85,"app":"iPayX","field":"existing_mcp","pass1":true,"pass2":false,"truth":false,"resolved_to":"pass2"},{"num":85,"app":"iPayX","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":87,"app":"Xero","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Gated","truth":"Self-serve","resolved_to":"pass1"},{"num":87,"app":"Xero","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable today","resolved_to":"pass1"},{"num":90,"app":"PitchBook","field":"existing_mcp","pass1":true,"pass2":false,"truth":false,"resolved_to":"pass2"},{"num":90,"app":"PitchBook","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Blocked","resolved_to":"neither"},{"num":92,"app":"Otter AI","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"},{"num":96,"app":"Devin","field":"existing_mcp","pass1":true,"pass2":false,"truth":true,"resolved_to":"pass1"},{"num":100,"app":"Grain","field":"self_serve_or_gated","pass1":"Self-serve","pass2":"Gated","truth":"Mixed","resolved_to":"neither"},{"num":100,"app":"Grain","field":"existing_mcp","pass1":true,"pass2":false,"truth":false,"resolved_to":"pass2"},{"num":100,"app":"Grain","field":"buildability_verdict","pass1":"Buildable today","pass2":"Buildable with workaround","truth":"Buildable with workaround","resolved_to":"pass2"}],"both_passes_agreed_but_wrong":[{"num":21,"app":"Slack","field":"existing_mcp","both_said":true,"truth":false},{"num":41,"app":"Shopify","field":"api_surface","both_said":"REST","truth":"REST+GraphQL"},{"num":67,"app":"Snowflake","field":"self_serve_or_gated","both_said":"Gated","truth":"Self-serve"},{"num":67,"app":"Snowflake","field":"existing_mcp","both_said":false,"truth":true},{"num":71,"app":"Notion","field":"self_serve_or_gated","both_said":"Mixed","truth":"Self-serve"},{"num":71,"app":"Notion","field":"existing_mcp","both_said":false,"truth":true},{"num":74,"app":"Jira","field":"existing_mcp","both_said":false,"truth":true},{"num":81,"app":"Stripe","field":"existing_mcp","both_said":false,"truth":true},{"num":84,"app":"Paygent Connect","field":"self_serve_or_gated","both_said":"Self-serve","truth":"Gated"},{"num":84,"app":"Paygent Connect","field":"api_surface","both_said":"REST","truth":"Limited/Undocumented"},{"num":84,"app":"Paygent Connect","field":"buildability_verdict","both_said":"Buildable today","truth":"Blocked"},{"num":87,"app":"Xero","field":"existing_mcp","both_said":true,"truth":false},{"num":96,"app":"Devin","field":"self_serve_or_gated","both_said":"Self-serve","truth":"Mixed"},{"num":96,"app":"Devin","field":"buildability_verdict","both_said":"Buildable today","truth":"Buildable with workaround"}]}</script>
+<script type="application/json" id="d-truth">[{"num":1,"app":"Salesforce","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST+GraphQL","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":2,"app":"HubSpot","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":10,"app":"DealCloud","auth_primary":"OAuth2","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":11,"app":"Zendesk","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":19,"app":"Gorgias","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":21,"app":"Slack","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":22,"app":"Twilio","auth_primary":"Basic","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":28,"app":"WhatsApp Business","auth_primary":"Token","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":33,"app":"LinkedIn Ads","auth_primary":"OAuth2","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":36,"app":"Klaviyo","auth_primary":"API key","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":39,"app":"Threads (Meta)","auth_primary":"OAuth2","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":41,"app":"Shopify","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST+GraphQL","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":49,"app":"Amazon Selling Partner","auth_primary":"OAuth2","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":50,"app":"fanbasis","auth_primary":"API key","self_serve_or_gated":"Gated","api_surface":"Limited/Undocumented","existing_mcp":false,"buildability_verdict":"Blocked"},{"num":53,"app":"Ahrefs","auth_primary":"Token","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable with workaround"},{"num":56,"app":"Firecrawl","auth_primary":"API key","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":59,"app":"Waterfall.io","auth_primary":"API key","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":61,"app":"GitHub","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST+GraphQL","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":67,"app":"Snowflake","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":71,"app":"Notion","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":72,"app":"Airtable","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":74,"app":"Jira","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":81,"app":"Stripe","auth_primary":"API key","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable today"},{"num":84,"app":"Paygent Connect","auth_primary":"API key","self_serve_or_gated":"Gated","api_surface":"Limited/Undocumented","existing_mcp":false,"buildability_verdict":"Blocked"},{"num":85,"app":"iPayX","auth_primary":"API key","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"},{"num":87,"app":"Xero","auth_primary":"OAuth2","self_serve_or_gated":"Self-serve","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable today"},{"num":90,"app":"PitchBook","auth_primary":"API key","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Blocked"},{"num":92,"app":"Otter AI","auth_primary":"OAuth2","self_serve_or_gated":"Gated","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable with workaround"},{"num":96,"app":"Devin","auth_primary":"API key","self_serve_or_gated":"Mixed","api_surface":"REST","existing_mcp":true,"buildability_verdict":"Buildable with workaround"},{"num":100,"app":"Grain","auth_primary":"OAuth2","self_serve_or_gated":"Mixed","api_surface":"REST","existing_mcp":false,"buildability_verdict":"Buildable with workaround"}]</script>
+<script>
+const APPS = JSON.parse(document.getElementById('d-apps').textContent);
+const REP  = JSON.parse(document.getElementById('d-report').textContent);
+const OK   = APPS.filter(a => !a.error);
+const N    = OK.length;
+
+const pct = (n,d) => Math.round(100*n/d);
+const setText = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+
+/* ---------- theme toggle ---------- */
+document.getElementById('themeBtn').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const sysDark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const next = cur ? (cur==='dark'?'light':'dark') : (sysDark?'light':'dark');
+  document.documentElement.setAttribute('data-theme', next);
+};
+
+/* ---------- tiles ---------- */
+const gateCount = v => OK.filter(a=>a.self_serve_or_gated===v).length;
+const mcpCount  = OK.filter(a=>a.existing_mcp===true).length;
+setText('t-apps', N + ' / 100');
+setText('t-selfserve', pct(gateCount('Self-serve'), N) + '%');
+setText('t-mcp', pct(mcpCount, N) + '%');
+setText('t-acc', REP.accuracy_by_stage.stage3_agreement_plus_human_pct + '%');
+setText('t-acc0', REP.accuracy_by_stage.stage1_pass1_alone_pct + '%');
+
+/* ---------- pattern inline numbers ---------- */
+const authTally = {};
+OK.forEach(a => (a.auth_methods||[]).forEach(m => {
+  let k = m.trim();
+  if (/^(bearer|jwt|json web token|oauth 2\.1)/i.test(k)) k = /oauth/i.test(k) ? 'OAuth2' : 'Token';
+  authTally[k] = (authTally[k]||0)+1;
+}));
+const restOnly = OK.filter(a=>a.api_surface==='REST').length;
+const anyGql   = OK.filter(a=>/GraphQL/.test(a.api_surface||'')).length;
+setText('p-oauth', authTally['OAuth2']||0);
+setText('p-apikey', authTally['API key']||0);
+setText('p-ss', gateCount('Self-serve') + ' of ' + N);
+setText('p-rest', restOnly);
+setText('p-gql', anyGql);
+setText('p-mcp', mcpCount);
+
+/* ---------- bar chart helper (single hue = no legend needed) ---------- */
+function bars(el, rows, opts={}){
+  const max = Math.max(...rows.map(r=>r.v), 1);
+  el.innerHTML = rows.map(r => {
+    const w = Math.max((100*r.v/max), 1.2);
+    const cls = r.cls ? ' '+r.cls : '';
+    const val = opts.suffix ? r.v+opts.suffix : r.v;
+    return `<div class="row"><div class="lab" title="${r.k}">${r.k}</div>`+
+           `<div class="track"><div class="fill${cls}" style="width:${w}%"></div></div>`+
+           `<div class="val">${val}</div></div>`;
+  }).join('');
+}
+
+const order = (o) => Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v}));
+bars(document.getElementById('c-auth'), order(authTally).slice(0,6));
+
+bars(document.getElementById('c-gate'), [
+  {k:'Self-serve', v:gateCount('Self-serve'), cls:'good'},
+  {k:'Mixed',      v:gateCount('Mixed'),      cls:'warn'},
+  {k:'Gated',      v:gateCount('Gated'),      cls:'crit'},
+]);
+
+const apiTally = {};
+OK.forEach(a => { const k=(a.api_surface||'').replace('Limited/Undocumented','Limited / undoc.'); apiTally[k]=(apiTally[k]||0)+1; });
+bars(document.getElementById('c-api'), order(apiTally));
+
+/* buildability: pass 1 said 100% buildable. Show the verified sample's corrected distribution. */
+const truthList = JSON.parse(document.getElementById('d-truth').textContent);
+const bTally = {'Buildable today':0,'Buildable with workaround':0,'Blocked':0};
+truthList.forEach(t => bTally[t.buildability_verdict]++);
+bars(document.getElementById('c-build'), [
+  {k:'Buildable today', v:bTally['Buildable today'], cls:'good'},
+  {k:'Needs workaround', v:bTally['Buildable with workaround'], cls:'warn'},
+  {k:'Blocked', v:bTally['Blocked'], cls:'crit'},
+]);
+document.querySelector('#c-build').insertAdjacentHTML('afterend',
+  '<p class="cap" style="margin:.75rem 0 0">Hand&#8209;verified truth on the 30&#8209;app sample. Pass&nbsp;1 put all 30 in the green bar.</p>');
+
+/* ---------- verification numbers ---------- */
+const pf = REP.per_field, ag = REP.agreement_analysis, st = REP.accuracy_by_stage;
+const LABELS = {auth_primary:'Auth (primary)', self_serve_or_gated:'Self-serve vs gated',
+  api_surface:'API surface', existing_mcp:'Existing MCP', buildability_verdict:'Buildability'};
+const nice = f => LABELS[f] || f.replace(/_/g,' ');
+document.getElementById('v-fields').innerHTML = pf.fields.map(f => {
+  const a=pf.pass1_by_field[f], b=pf.pass2_by_field[f], d=(b-a).toFixed(1);
+  const col = b>a ? 'var(--up)' : (b<a ? 'var(--crit)' : 'var(--muted)');
+  return `<tr><td>${nice(f)}</td><td class="num">${a}%</td>`+
+         `<td class="num" style="color:${col}">${b}% <span style="font-size:.9em">(${d>0?'+':''}${d})</span></td></tr>`;
+}).join('') + `<tr><td><b>Overall</b></td><td class="num"><b>${pf.pass1_overall}%</b></td><td class="num"><b>${pf.pass2_overall}%</b></td></tr>`;
+
+const dp = (pf.pass2_overall - pf.pass1_overall).toFixed(1);
+setText('v-p1p2', `${pf.pass1_overall}% \u2192 ${pf.pass2_overall}% (${dp>0?'+':''}${dp} points)`);
+
+bars(document.getElementById('v-agree'), [
+  {k:'Agree \u2192 right', v:ag.agree_cells-ag.agree_both_wrong, cls:'good'},
+  {k:'Agree \u2192 both wrong', v:ag.agree_both_wrong, cls:'crit'},
+  {k:'Disagree', v:ag.disagree_cells, cls:'warn'},
+]);
+setText('v-agacc', ag.agree_accuracy_pct + '%');
+setText('v-d1', ag.disagree_pass1_right);
+setText('v-d2', ag.disagree_pass2_right);
+setText('v-bw', ag.agree_both_wrong);
+
+bars(document.getElementById('v-stages'), [
+  {k:'1 \u00b7 pass 1 alone', v:st.stage1_pass1_alone_pct, cls:'s1'},
+  {k:'2 \u00b7 blind pass 2', v:st.stage2_blind_pass2_pct, cls:'s2'},
+  {k:'3 \u00b7 agree + human', v:st.stage3_agreement_plus_human_pct, cls:'s3'},
+], {suffix:'%'});
+setText('v-s1', st.stage1_pass1_alone_pct + '%');
+setText('v-s3', st.stage3_agreement_plus_human_pct + '%');
+setText('v-load', st.human_review_load_pct + '%');
+
+/* ---------- table ---------- */
+const rows = APPS.map(a => ({
+  num:a.num, app:a.app, failed:!!a.error,
+  category:a.error ? (a.category_expected||'\u2014') : a.category,
+  auth:(a.auth_methods||[]).join(', ') || '\u2014',
+  self_serve_or_gated:a.self_serve_or_gated || '\u2014',
+  api_surface:a.api_surface || '\u2014',
+  existing_mcp:a.existing_mcp===true ? 'Yes' : (a.error ? '\u2014' : 'No'),
+  buildability_verdict:a.error ? 'agent defeated' : a.buildability_verdict,
+  evidence:a.evidence_url || (a.urls_used||[])[0] || '',
+  blocker:a.blocker || '',
+}));
+
+const cats = [...new Set(rows.map(r=>r.category))].filter(c=>c!=='\u2014').sort();
+cats.forEach(c => document.getElementById('f-cat').insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+['Self-serve','Mixed','Gated'].forEach(c => document.getElementById('f-gate').insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+
+let sortKey='num', sortDir=1;
+const pillFor = r => {
+  if (r.failed) return '<span class="pill crit">agent defeated</span>';
+  const v=r.buildability_verdict;
+  const cls = v==='Buildable today'?'good':(v==='Blocked'?'crit':'warn');
+  return `<span class="pill ${cls}">${v}</span>`;
+};
+const gatePill = v => {
+  if(v==='\u2014') return '\u2014';
+  const cls = v==='Self-serve'?'good':(v==='Gated'?'crit':'warn');
+  return `<span class="pill ${cls}">${v}</span>`;
+};
+
+function render(){
+  const q = document.getElementById('q').value.toLowerCase();
+  const fc = document.getElementById('f-cat').value;
+  const fg = document.getElementById('f-gate').value;
+  const fm = document.getElementById('f-mcp').value;
+  let out = rows.filter(r =>
+    (!q || r.app.toLowerCase().includes(q)) &&
+    (!fc || r.category===fc) &&
+    (!fg || r.self_serve_or_gated===fg) &&
+    (!fm || (fm==='yes' ? r.existing_mcp==='Yes' : r.existing_mcp==='No'))
+  );
+  out.sort((a,b)=>{
+    const x=a[sortKey], y=b[sortKey];
+    if(typeof x==='number' && typeof y==='number') return (x-y)*sortDir;
+    return String(x).localeCompare(String(y))*sortDir;
+  });
+  document.getElementById('tbody').innerHTML = out.map(r => `
+    <tr class="${r.failed?'failed':''}">
+      <td class="num">${r.num}</td>
+      <td class="app">${r.app}</td>
+      <td>${r.category}</td>
+      <td>${r.auth}</td>
+      <td>${gatePill(r.self_serve_or_gated)}</td>
+      <td>${r.api_surface}</td>
+      <td>${r.existing_mcp==='Yes'?'<span class="pill mcp">MCP</span>':r.existing_mcp}</td>
+      <td>${pillFor(r)}</td>
+      <td>${r.evidence?`<a href="${r.evidence}" target="_blank" rel="noopener">docs</a>`:'\u2014'}</td>
+    </tr>`).join('');
+  document.getElementById('rowcount').textContent = `${out.length} of ${rows.length} apps`;
+}
+document.querySelectorAll('thead th[data-k]').forEach(th => th.onclick = () => {
+  const k = th.dataset.k;
+  sortDir = (k===sortKey) ? -sortDir : 1;
+  sortKey = k; render();
+});
+['q','f-cat','f-gate','f-mcp'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+</script>

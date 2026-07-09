@@ -1,0 +1,855 @@
+[
+  {
+    "category": "CRM/Sales",
+    "one_liner": "Salesforce API for customer relationship management",
+    "auth_methods": [
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Requires signing up for Developer Edition and setting up authentication",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Requires authentication and access token",
+    "evidence_url": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_oauth_and_connected_apps.htm",
+    "confidence": "Medium",
+    "app": "Salesforce",
+    "urls_used": [
+      "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_oauth_and_connected_apps.htm",
+      "https://developer.salesforce.com/signup?d=70130000000EjH",
+      "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/quickstart.htm",
+      "https://developer.salesforce.com/docs/atlas.en-us.salesforce_scheduler_developer_guide.meta/salesforce_scheduler_developer_guide/uc7_scheduler_api_auth.htm"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 1,
+    "category_expected": "CRM/Sales",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "CRM/Sales",
+    "one_liner": "CRM and sales platform",
+    "auth_methods": [
+      "OAuth2",
+      "API key"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan, marketplace approval",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "marketplace approval, paid plan",
+    "evidence_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview",
+    "confidence": "Medium",
+    "app": "HubSpot",
+    "urls_used": [
+      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview",
+      "https://developers.hubspot.com/developer-platform-basics",
+      "https://legal.hubspot.com/hs-developer-terms",
+      "https://developers.hubspot.com/docs/apps/developer-platform/developer-seats"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 2,
+    "category_expected": "CRM/Sales",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "CRM/Sales",
+    "one_liner": "DealCloud API for CRM and sales",
+    "auth_methods": [
+      "API key",
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan or admin approval required for API access",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "requires admin approval or paid plan for API access",
+    "evidence_url": "https://api.docs.dealcloud.com/docs",
+    "confidence": "Medium",
+    "app": "DealCloud",
+    "urls_used": [
+      "https://api.docs.dealcloud.com/docs",
+      "https://support.sana.ai/en/articles/502820-dealcloud-integration-guide",
+      "https://api.docs.dealcloud.com/docs/apikeys",
+      "https://developers.anduintransact.com/docs/step-1-retrieve-credentials-of-3rd-party-apps-7"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 10,
+    "category_expected": "CRM/Sales",
+    "sample_reason": "gated"
+  },
+  {
+    "category": "Support/Helpdesk",
+    "one_liner": "Customer service and support platform",
+    "auth_methods": [
+      "API key",
+      "Basic",
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Paid plan or sponsored account required for full API access",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Paid plan or sponsored account required for full API access",
+    "evidence_url": "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+    "confidence": "Medium",
+    "app": "Zendesk",
+    "urls_used": [
+      "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+      "https://developer.zendesk.com/documentation/api-basics/getting-started/getting-a-trial-or-sponsored-account-for-development/",
+      "https://support.zendesk.com/hc/en-us/articles/4408831452954-How-can-I-authenticate-API-requests"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 11,
+    "category_expected": "Support/Helpdesk",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Support/Helpdesk",
+    "one_liner": "Gorgias API for support helpdesk",
+    "auth_methods": [
+      "API key",
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Mixed",
+    "gating_notes": "Private app \u2192 API key, Public app \u2192 OAuth2",
+    "api_surface": "REST",
+    "api_breadth": "Unknown",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Public apps require OAuth2, private apps require API key",
+    "evidence_url": "https://developers.gorgias.com/reference/authentication",
+    "confidence": "Medium",
+    "app": "Gorgias",
+    "urls_used": [
+      "https://developers.gorgias.com/reference/authentication",
+      "https://developers.gorgias.com/docs/private-vs-public-app",
+      "https://developers.gorgias.com/docs/1-register-on-developer-portal"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 19,
+    "category_expected": "Support/Helpdesk",
+    "sample_reason": "gated"
+  },
+  {
+    "category": "Communications",
+    "one_liner": "Slack API for team collaboration",
+    "auth_methods": [
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan or developer program approval",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "need to register app and get approved for production use",
+    "evidence_url": "https://docs.slack.dev/authentication",
+    "confidence": "High",
+    "app": "Slack",
+    "urls_used": [
+      "https://docs.slack.dev/authentication/",
+      "https://api.slack.com/developer-program/join",
+      "https://slack.dev/slack-developer-sandboxes/",
+      "https://github.com/slackhq/slack-api-docs/blob/master/page_oauth.md"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 21,
+    "category_expected": "Communications",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Communications",
+    "one_liner": "Cloud communication platform for SMS, voice, and email",
+    "auth_methods": [
+      "Basic"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://www.twilio.com/docs/iam/api",
+    "confidence": "High",
+    "app": "Twilio",
+    "urls_used": [
+      "https://www.twilio.com/docs/iam/api",
+      "https://www.twilio.com/en-us/pricing",
+      "https://www.twilio.com/docs/usage/trials",
+      "https://www.twilio.com/docs/iam"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 22,
+    "category_expected": "Communications",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Communications",
+    "one_liner": "WhatsApp Business Platform for messaging and calling",
+    "auth_methods": [
+      "OAuth2",
+      "Other"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "requires developer registration, Meta app creation, and business verification",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "business verification and Meta app creation required",
+    "evidence_url": "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started",
+    "confidence": "Medium",
+    "app": "WhatsApp Business",
+    "urls_used": [
+      "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started",
+      "https://developers.facebook.com/docs/whatsapp/cloud-api/overview"
+    ],
+    "method": "fallback_urls",
+    "pass1_failure_recovered": true,
+    "num": 28,
+    "category_expected": "Communications",
+    "sample_reason": "pass-1 failure (501)"
+  },
+  {
+    "category": "Marketing/Ads",
+    "one_liner": "Manage LinkedIn ad campaigns",
+    "auth_methods": [
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Development tier access requires application, Standard tier requires review and selection by LinkedIn",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Requires Development tier access and application approval for full API access",
+    "evidence_url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/getting-started",
+    "confidence": "Medium",
+    "app": "LinkedIn Ads",
+    "urls_used": [
+      "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/getting-started",
+      "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/marketing-tiers?view=li-lms-2026-06",
+      "https://learn.microsoft.com/en-us/linkedin/marketing/lms-faq?view=li-lms-2026-04",
+      "https://developer.linkedin.com/product-catalog/marketing/advertising-api"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 33,
+    "category_expected": "Marketing/Ads",
+    "sample_reason": "gated (approval)"
+  },
+  {
+    "category": "Marketing/Ads",
+    "one_liner": "Marketing automation platform",
+    "auth_methods": [
+      "OAuth2",
+      "API key"
+    ],
+    "self_serve_or_gated": "Mixed",
+    "gating_notes": "Private API keys require Owner, Admin, or Manager role, OAuth apps require approval for App Marketplace listing",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Private API keys require role-based access, OAuth apps require approval",
+    "evidence_url": "https://developers.klaviyo.com/en/docs/authenticate_",
+    "confidence": "Medium",
+    "app": "Klaviyo",
+    "urls_used": [
+      "https://developers.klaviyo.com/en/docs/authenticate_",
+      "https://developers.klaviyo.com/en/v2024-10-15/docs/build_your_integration",
+      "https://developers.klaviyo.com/en/docs/create_a_public_oauth_app"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 36,
+    "category_expected": "Marketing/Ads",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Marketing/Ads",
+    "one_liner": "API for Threads, a social media platform",
+    "auth_methods": [
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Meta App Review for non-tester users",
+    "api_surface": "REST",
+    "api_breadth": "Narrow",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Meta App Review",
+    "evidence_url": "https://developers.facebook.com/docs/threads/get-started",
+    "confidence": "Medium",
+    "app": "Threads (Meta)",
+    "urls_used": [
+      "https://developers.facebook.com/docs/threads/get-started",
+      "https://developers.facebook.com/docs/threads",
+      "https://www.blotato.com/blog/threads-api-pricing",
+      "https://posteverywhere.ai/blog/post-to-threads-api"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 39,
+    "category_expected": "Marketing/Ads",
+    "sample_reason": "pass-1 failure (501)"
+  },
+  {
+    "category": "Ecommerce",
+    "one_liner": "Shopify provides APIs for app development",
+    "auth_methods": [
+      "OAuth2",
+      "API key",
+      "Token"
+    ],
+    "self_serve_or_gated": "Mixed",
+    "gating_notes": "paid plan or approval required for protected customer data",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan or approval required for some data access",
+    "evidence_url": "https://shopify.dev/docs/apps/build/authentication-authorization",
+    "confidence": "Medium",
+    "app": "Shopify",
+    "urls_used": [
+      "https://shopify.dev/docs/apps/build/authentication-authorization",
+      "https://www.shopify.com/sg/partners/blog/17056443-how-to-generate-a-shopify-api-token",
+      "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "https://shopify.dev/docs/api/usage"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 41,
+    "category_expected": "Ecommerce",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Ecommerce",
+    "one_liner": "Amazon Selling Partner API for sellers and vendors",
+    "auth_methods": [
+      "OAuth2",
+      "Self-authorization"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan, approval, or business verification may be required for some applications",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "identity verification, Solution Provider Portal registration, and potential approval requirements",
+    "evidence_url": "https://developer-docs.amazon.com/sp-api/docs/authorizing-selling-partner-api-applications",
+    "confidence": "Medium",
+    "app": "Amazon Selling Partner",
+    "urls_used": [
+      "https://developer-docs.amazon.com/sp-api/docs/authorizing-selling-partner-api-applications",
+      "https://developer.amazonservices.com/register",
+      "https://developer.amazonservices.com/start",
+      "https://developer-docs.amazon.com/sp-api/docs/onboarding-overview"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 49,
+    "category_expected": "Ecommerce",
+    "sample_reason": "gated (approval)"
+  },
+  {
+    "category": "Ecommerce",
+    "one_liner": "All-in-one software for digital businesses",
+    "auth_methods": [
+      "Other"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Contact sales or book a demo call",
+    "api_surface": "Limited/Undocumented",
+    "api_breadth": "Unknown",
+    "existing_mcp": false,
+    "buildability_verdict": "Blocked",
+    "blocker": "No public self-serve path to API credentials",
+    "evidence_url": "https://fanbasis.com/",
+    "confidence": "Low",
+    "app": "fanbasis",
+    "urls_used": [
+      "https://fanbasis.com/",
+      "https://www.fanbasis.com/terms",
+      "https://emergent.sh/integrations/fanbasis",
+      "https://github.com/subtain-haider/laravel-payments/blob/main/docs/gateways/fanbasis.md"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 50,
+    "category_expected": "Ecommerce",
+    "sample_reason": "thin docs"
+  },
+  {
+    "category": "Data/SEO/Scraping",
+    "one_liner": "SEO tool with API for data access",
+    "auth_methods": [
+      "API key"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan required for full API access",
+    "evidence_url": "https://docs.ahrefs.com/en/api/docs/introduction",
+    "confidence": "High",
+    "app": "Ahrefs",
+    "urls_used": [
+      "https://docs.ahrefs.com/en/mcp/docs/introduction",
+      "https://docs.ahrefs.com/en/api/docs/introduction",
+      "https://docs.ahrefs.com/en/api/docs/limits-consumption",
+      "https://docs.ahrefs.com/en/api/docs/api-keys-creation-and-management"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 53,
+    "category_expected": "Data/SEO/Scraping",
+    "sample_reason": "gated (paid)"
+  },
+  {
+    "category": "Data/SEO/Scraping",
+    "one_liner": "Web scraping and crawling API",
+    "auth_methods": [
+      "API key"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://docs.firecrawl.dev/api-reference/introduction",
+    "confidence": "High",
+    "app": "Firecrawl",
+    "urls_used": [
+      "https://docs.firecrawl.dev/api-reference/introduction",
+      "https://www.firecrawl.dev/pricing.md",
+      "http://docs.firecrawl.dev/ai-onboarding",
+      "https://docs.firecrawl.dev/sdks/node"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 56,
+    "category_expected": "Data/SEO/Scraping",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Data/SEO/Scraping",
+    "one_liner": "B2B data enrichment API",
+    "auth_methods": [
+      "API key"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan, usage-based pricing",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan required for API key",
+    "evidence_url": "https://docs.waterfall.io/v1/authentication",
+    "confidence": "Medium",
+    "app": "Waterfall.io",
+    "urls_used": [
+      "https://docs.waterfall.io/v1/authentication",
+      "https://docs.waterfall.io/v1/introduction",
+      "https://www.leadsforge.ai/blog/waterfall-io-review",
+      "https://docs.getcargo.ai/integration/waterfall"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 59,
+    "category_expected": "Data/SEO/Scraping",
+    "sample_reason": "thin docs"
+  },
+  {
+    "category": "Dev/Infra",
+    "one_liner": "GitHub API for development and infrastructure",
+    "auth_methods": [
+      "Token",
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api",
+    "confidence": "High",
+    "app": "GitHub",
+    "urls_used": [
+      "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api",
+      "https://github.com/pricing?locale=en-US",
+      "https://docs.github.com/en/site-policy/github-terms/github-registered-developer-agreement",
+      "https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api?apiVersion=2026-03-10"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 61,
+    "category_expected": "Dev/Infra",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Data/SEO/Scraping",
+    "one_liner": "Cloud-based data warehousing platform",
+    "auth_methods": [
+      "OAuth2",
+      "API key",
+      "Token"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan, trial account with limited credits",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "trial account credits depletion or paid plan requirement",
+    "evidence_url": "https://docs.snowflake.com/en/developer-guide/snowflake-rest-api/authentication",
+    "confidence": "Medium",
+    "app": "Snowflake",
+    "urls_used": [
+      "https://docs.snowflake.com/en/developer-guide/snowflake-rest-api/authentication",
+      "https://docs.snowflake.com/en/user-guide/admin-trial-account.md",
+      "https://docs.snowflake.com/en/en/developer-guide/snowflake-rest-api/authentication",
+      "https://docs.snowflake.com/En/developer-guide/sql-api/authenticating"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 67,
+    "category_expected": "Dev/Infra",
+    "sample_reason": "category mismatch"
+  },
+  {
+    "category": "Productivity/PM",
+    "one_liner": "Notion API for workspace automation",
+    "auth_methods": [
+      "OAuth2",
+      "API key",
+      "Token"
+    ],
+    "self_serve_or_gated": "Mixed",
+    "gating_notes": "Internal connections require workspace owner, public connections require security review for Marketplace listing",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Internal connections require workspace owner, public connections require security review or paid plan for full access",
+    "evidence_url": "https://developers.notion.com/reference/authentication",
+    "confidence": "High",
+    "app": "Notion",
+    "urls_used": [
+      "https://developers.notion.com/reference/authentication",
+      "https://developers.notion.com/guides/get-started/overview",
+      "https://developers.notion.com/guides/get-started/authorization"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 71,
+    "category_expected": "Productivity/PM",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Productivity/PM",
+    "one_liner": "Cloud-based database and project management",
+    "auth_methods": [
+      "Token",
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://airtable.com/developers/web/api/authentication",
+    "confidence": "High",
+    "app": "Airtable",
+    "urls_used": [
+      "https://airtable.com/developers/web/api/authentication",
+      "https://airtable.com/developers/web/api/billing-plans",
+      "https://support.airtable.com/managing-api-call-limits-in-airtable"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 72,
+    "category_expected": "Productivity/PM",
+    "sample_reason": "category mismatch"
+  },
+  {
+    "category": "CRM/Sales",
+    "one_liner": "Jira REST API for issue tracking",
+    "auth_methods": [
+      "OAuth2",
+      "Basic"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan or approval required for full API access",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan or approval required for full API access",
+    "evidence_url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/",
+    "confidence": "Medium",
+    "app": "Jira",
+    "urls_used": [
+      "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/",
+      "https://community.atlassian.com/forums/Jira-questions/Use-REST-API-with-Jira-instance-on-Free-Plan/qaq-p/2955396",
+      "https://developer.atlassian.com/cloud/jira/software/oauth-2-3lo-apps/",
+      "https://developer.atlassian.com/cloud/jira/service-desk/oauth-2-authorization-code-grants-3lo-for-apps/"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 74,
+    "category_expected": "Productivity/PM",
+    "sample_reason": "category mismatch"
+  },
+  {
+    "category": "Finance/Fintech",
+    "one_liner": "Stripe provides payment processing APIs",
+    "auth_methods": [
+      "API key",
+      "Basic"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://docs.stripe.com/api/authentication",
+    "confidence": "High",
+    "app": "Stripe",
+    "urls_used": [
+      "https://docs.stripe.com/api/authentication",
+      "https://docs.stripe.com/keys",
+      "https://docs.stripe.com/get-started/development-environment?lang=go&locale=en-GB",
+      "https://docs.stripe.com/api/authentication?api-version=2026-03-25.dahlia"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 81,
+    "category_expected": "Finance/Fintech",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "AI/Research/Media",
+    "one_liner": "Meters cost and enforces limits for LLM calls",
+    "auth_methods": [
+      "API key",
+      "Bearer"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Narrow",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://docs.paygent.to/getting-started/quickstart/",
+    "confidence": "High",
+    "app": "Paygent Connect",
+    "urls_used": [
+      "https://www.paygent.co.jp/en/",
+      "https://docs.paygent.to/getting-started/quickstart/",
+      "https://docs.paygent.to/reference/api-reference/",
+      "https://docs.paygent.to/introduction/plans-and-usage-events/"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 84,
+    "category_expected": "Finance/Fintech",
+    "sample_reason": "thin docs / wrong cat"
+  },
+  {
+    "category": "Finance/Fintech",
+    "one_liner": "Payment API for integration",
+    "auth_methods": [
+      "OAuth2",
+      "API key"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan, contact-sales",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan, contact-sales",
+    "evidence_url": "https://apidog.com/blog/how-to-use-ipay-api/",
+    "confidence": "Medium",
+    "app": "iPayX",
+    "urls_used": [
+      "https://ipayx.ai/docs",
+      "https://apidog.com/blog/how-to-use-ipay-api/",
+      "https://izipay.me/payment-gateway",
+      "https://www.ixopay.com/sandbox"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 85,
+    "category_expected": "Finance/Fintech",
+    "sample_reason": "thin docs"
+  },
+  {
+    "category": "Finance/Fintech",
+    "one_liner": "Cloud accounting platform",
+    "auth_methods": [
+      "OAuth2"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "App certification, security assessment, and payment method required for higher tiers",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "App certification and security assessment required",
+    "evidence_url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow/",
+    "confidence": "Medium",
+    "app": "Xero",
+    "urls_used": [
+      "https://developer.xero.com/documentation/guides/oauth2/auth-flow/",
+      "https://developer.xero.com/",
+      "https://developer.xero.com/faq/getting-started",
+      "https://developer.xero.com/pricing"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 87,
+    "category_expected": "Finance/Fintech",
+    "sample_reason": "clean anchor"
+  },
+  {
+    "category": "Finance/Fintech",
+    "one_liner": "Financial data platform",
+    "auth_methods": [
+      "Token"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Paid plan, contact sales",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Requires paid plan and API key from account manager",
+    "evidence_url": "https://dlthub.com/context/source/pitchbook-api",
+    "confidence": "Medium",
+    "app": "PitchBook",
+    "urls_used": [
+      "https://pitchbook.com/products/api",
+      "https://adpos.io/blog/docs/PitchBook-Pricing-2026-Actual-Costs-Hidden-Fees-What-to-Watch-Before-You-Sign",
+      "https://easyvc.ai/vs/pitchbook-pricing/",
+      "https://dlthub.com/context/source/pitchbook-api"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 90,
+    "category_expected": "Finance/Fintech",
+    "sample_reason": "gated (no self-serve)"
+  },
+  {
+    "category": "AI/Research/Media",
+    "one_liner": "AI meeting transcription and conversational intelligence",
+    "auth_methods": [
+      "Token",
+      "Bearer"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "Enterprise plan required for API access",
+    "api_surface": "REST",
+    "api_breadth": "Narrow",
+    "existing_mcp": true,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "Enterprise plan requirement",
+    "evidence_url": "https://help.otter.ai/hc/en-us/articles/36130822688279-Otter-ai-Public-API",
+    "confidence": "Medium",
+    "app": "Otter AI",
+    "urls_used": [
+      "https://help.otter.ai/hc/en-us/articles/16391513882903",
+      "https://github.com/api-evangelist/otter-ai",
+      "https://help.otter.ai/hc/en-us/articles/36130822688279-Otter-ai-Public-API",
+      "https://aitoolsdevpro.com/ai-tools/otter-ai-guide/"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 92,
+    "category_expected": "AI/Research/Media",
+    "sample_reason": "MCP / gated"
+  },
+  {
+    "category": "AI/Research/Media",
+    "one_liner": "Devin AI API for automation and integration",
+    "auth_methods": [
+      "Token"
+    ],
+    "self_serve_or_gated": "Self-serve",
+    "gating_notes": "",
+    "api_surface": "REST",
+    "api_breadth": "Broad",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable today",
+    "blocker": "",
+    "evidence_url": "https://docs.devin.ai/api-reference/overview",
+    "confidence": "High",
+    "app": "Devin",
+    "urls_used": [
+      "https://docs.devin.ai/api-reference/overview",
+      "https://docs.devin.ai/api-reference/authentication",
+      "https://docs.devin.ai/api-reference/getting-started/teams-quickstart"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 96,
+    "category_expected": "AI/Research/Media",
+    "sample_reason": "category mismatch / paid"
+  },
+  {
+    "category": "Data/SEO/Scraping",
+    "one_liner": "Grain API for analytics data",
+    "auth_methods": [
+      "API key"
+    ],
+    "self_serve_or_gated": "Gated",
+    "gating_notes": "paid plan (Builder or higher) required for Query API access",
+    "api_surface": "REST",
+    "api_breadth": "Narrow",
+    "existing_mcp": false,
+    "buildability_verdict": "Buildable with workaround",
+    "blocker": "paid plan requirement",
+    "evidence_url": "https://docs.grainql.com/guides/query-api",
+    "confidence": "Medium",
+    "app": "Grain",
+    "urls_used": [
+      "https://grainhq.notion.site/Grain-API-Documentation-4e3f1c0a1a3d4b0a9c9e6a1a3d4b0a9c",
+      "https://docs.nango.dev/docs/integrations/all/grain-api-key",
+      "https://docs.grainql.com/guides/query-api",
+      "https://docs.grainql.com/api-reference/query-api/overview"
+    ],
+    "method": "search",
+    "pass1_failure_recovered": false,
+    "num": 100,
+    "category_expected": "AI/Research/Media",
+    "sample_reason": "meeting notes"
+  }
+]
