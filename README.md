@@ -6,7 +6,9 @@ An agent built on **Composio's own MCP server** researched 100 apps — auth met
 gated access, API surface, whether an MCP server already exists, and buildability as an agent
 toolkit — then two more independent loops and a human tried to prove it wrong.
 
-**→ [Live case study](#) · [`index.html`](index.html)**  *(replace with the deployed URL)*
+**The deliverable is [`index.html`](index.html)** — one self-contained file (~216 KB). Open it in any
+browser; no server, no build step, no network. The full dataset and the downloadable CSV/JSON are
+embedded inside it.
 
 | | |
 |---|---|
@@ -175,14 +177,17 @@ Smoke-test the pipeline on 5 apps first with `agent/research_agent.py --limit 5`
 | `index.html` | The single self-contained deliverable page |
 | `ASSIGNMENT.md` | The original brief |
 
-## Deploying the page
+## The deliverable
 
-`index.html` is fully self-contained — inline CSS, JS, and data, no external requests. Any static
-host works:
+`index.html` is the submission: inline CSS, JS and data, zero external requests, no relative paths.
+It carries `findings.csv`, `findings.json` and `llms.txt` as embedded `data:` downloads, so the
+machine-readable artifacts travel with the file. Rebuild it any time with:
 
 ```bash
-npx vercel deploy --prod    # or drag index.html onto app.netlify.com/drop
+python build_findings.py && python build_page.py
 ```
+
+It is also deployable as-is to any static host, but nothing about it depends on being hosted.
 
 ## Consuming this as an agent
 

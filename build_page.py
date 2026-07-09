@@ -8,6 +8,7 @@ Writes: index.html  (no external requests -- inline CSS/JS/data, deployable anyw
 Usage: python build_page.py
 """
 
+import base64
 import json
 from pathlib import Path
 
@@ -20,7 +21,15 @@ def embed(obj) -> str:
     return json.dumps(obj, separators=(",", ":")).replace("</", "<\\/")
 
 
+def data_uri(text: str, mime: str) -> str:
+    """base64 data: URI so the single submitted HTML file carries its own downloads."""
+    return f"data:{mime};base64," + base64.b64encode(text.encode()).decode()
+
+
 findings = json.loads((DATA / "findings.json").read_text())
+CSV_URI = data_uri((DATA / "findings.csv").read_text(), "text/csv")
+JSON_URI = data_uri((DATA / "findings.json").read_text(), "application/json")
+LLMS_URI = data_uri((ROOT / "llms.txt").read_text(), "text/plain")
 report = json.loads((DATA / "verification_report.json").read_text())
 truth = json.loads((DATA / "ground_truth.json").read_text())["truth"]
 
@@ -172,8 +181,8 @@ footer{margin-top:4rem;padding-top:1.4rem;border-top:1px solid var(--grid);color
 
 TEMPLATE = r"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Composio &middot; researching 100 apps with an agent</title>
-<meta name="description" content="An MCP-based research agent profiled 100 apps for agent-toolkit buildability &mdash; patterns, findings, and an honest verification loop.">
+<title>100 apps, profiled by an agent &middot; Composio</title>
+<meta name="description" content="An MCP-based research agent profiled 100 apps for agent-toolkit buildability: patterns, findings, and a measured verification loop.">
 <style>__CSS__</style>
 
 <button class="theme-btn" id="themeBtn" type="button">theme</button>
@@ -182,36 +191,36 @@ TEMPLATE = r"""<meta charset="utf-8">
 
 <header class="hero">
   <p class="eyebrow">Composio &middot; AI Product Ops take&#8209;home</p>
-  <h1>What 100 apps look like<br>through an agent&rsquo;s eyes</h1>
+  <h1>100 apps, profiled<br>by an agent</h1>
   <p class="lede">
-    An agent built on Composio&rsquo;s own MCP server researched all 100 apps &mdash; auth, gating,
-    API surface, existing MCP, buildability &mdash; in about two minutes. Then a second pass and a
-    human tried to prove it wrong. Here is what it found, and where it was wrong.
+    An agent built on Composio&rsquo;s MCP server profiled all 100 apps &mdash; auth method, access
+    gating, API surface, existing MCP, buildability &mdash; in 125 seconds. Two further loops and a
+    hand&#8209;verified ground truth then measured how much of that output can be trusted.
   </p>
 
   <div class="tiles">
-    <div class="tile"><div class="n" id="t-apps">&mdash;</div><div class="k">apps with findings &mdash; 98 unattended, 2 recovered by the loops</div></div>
-    <div class="tile"><div class="n" id="t-time">125<span class="unit">s</span></div><div class="k">wall&#8209;clock for the full 100&#8209;app pass</div></div>
-    <div class="tile"><div class="n" id="t-selfserve">&mdash;</div><div class="k">self&#8209;serve &mdash; credentials without asking a human</div></div>
+    <div class="tile"><div class="n" id="t-apps">&mdash;</div><div class="k">apps profiled &mdash; 98 unattended, 2 recovered</div></div>
+    <div class="tile"><div class="n" id="t-time">125<span class="unit">s</span></div><div class="k">wall&#8209;clock, full 100&#8209;app pass</div></div>
+    <div class="tile"><div class="n" id="t-selfserve">&mdash;</div><div class="k">self&#8209;serve credentials, no human approval</div></div>
     <div class="tile"><div class="n" id="t-mcp">&mdash;</div><div class="k">already ship their own MCP server</div></div>
-    <div class="tile accent"><div class="n" id="t-acc">&mdash;</div><div class="k">verified accuracy, up from <span id="t-acc0">&mdash;</span> on pass&nbsp;1</div></div>
+    <div class="tile accent"><div class="n" id="t-acc">&mdash;</div><div class="k">verified accuracy, from <span id="t-acc0">&mdash;</span> at pass&nbsp;1</div></div>
   </div>
 </header>
 
 <section>
   <h2>The patterns</h2>
-  <p class="sub prose">Ranked by what would actually change a toolkit roadmap. Counts are over all 100 apps &mdash; 98 profiled unattended, 2 recovered by the verification loops.</p>
+  <p class="sub prose">Ranked by impact on a toolkit roadmap. Counts are over all 100 apps: 98 profiled unattended, 2 recovered by the verification loops.</p>
   <ol class="findings">
-    <li><b>Auth is a two&#8209;horse race, and the horses run together.</b> OAuth2 (<span id="p-oauth">&mdash;</span>) and API&nbsp;key (<span id="p-apikey">&mdash;</span>) are effectively tied, and most apps that offer one also offer the other. Basic and bearer&#8209;token are a legacy tail. <b>Build the OAuth2 + API&#8209;key path first and you cover nearly the whole catalog.</b></li>
-    <li><b>Two&#8209;thirds are self&#8209;serve &mdash; those are the easy wins.</b> <span id="p-ss">&mdash;</span> let a developer get real credentials with no human in the loop. The gated remainder is not evenly spread: it clusters in <b>Finance/Fintech and enterprise data</b> (PitchBook, DealCloud, Amazon&nbsp;SP&#8209;API, Ahrefs). Those need partnerships, not engineering.</li>
+    <li><b>Auth is a two&#8209;horse race, and most apps run both.</b> OAuth2 (<span id="p-oauth">&mdash;</span>) and API&nbsp;key (<span id="p-apikey">&mdash;</span>) are effectively tied, and most apps that offer one also offer the other. Basic and bearer&#8209;token are a legacy tail. <b>Build the OAuth2 + API&#8209;key path first and you cover nearly the whole catalog.</b></li>
+    <li><b>Two&#8209;thirds are self&#8209;serve. These are the easy wins.</b> <span id="p-ss">&mdash;</span> issue real credentials with no human in the loop. The gated remainder is not evenly spread: it clusters in <b>Finance/Fintech and enterprise data</b> (PitchBook, DealCloud, Amazon&nbsp;SP&#8209;API, Ahrefs), which require partnerships rather than engineering.</li>
     <li><b>REST is the universal surface. GraphQL is a rounding error.</b> <span id="p-rest">&mdash;</span> of 100 expose REST only; just <span id="p-gql">&mdash;</span> expose any GraphQL at all, and every one of those also ships REST. <b>A REST&#8209;first toolkit generator covers 100% of the set.</b></li>
     <li><b>Nearly half the catalog already ships an MCP server.</b> <span id="p-mcp">&mdash;</span> of 100. The job is shifting from <em>building</em> integrations to <em>wrapping and normalising</em> what vendors now publish themselves &mdash; and to covering the half that still don&rsquo;t.</li>
-    <li><b>The most common blocker is commercial, not technical.</b> Almost nothing in this set lacks an API. What stops a toolkit is a paid plan, an approval queue, or a &ldquo;contact sales&rdquo; wall. <b>The bottleneck for coverage is BD, not engineering.</b></li>
+    <li><b>The most common blocker is commercial, not technical.</b> Almost nothing in this set lacks an API. What stops a toolkit is a paid plan, an approval queue, or a &ldquo;contact sales&rdquo; wall. <b>Coverage is bounded by business development, not engineering.</b></li>
   </ol>
 </section>
 
 <section>
-  <h2>The shape of the data</h2>
+  <h2>Distribution</h2>
   <div class="charts">
     <div class="card">
       <h3>Auth methods</h3>
@@ -230,7 +239,7 @@ TEMPLATE = r"""<meta charset="utf-8">
     </div>
     <div class="card">
       <h3>Buildability, after verification</h3>
-      <p class="cap">Pass&nbsp;1 called <em>every</em> app buildable today. It was wrong &mdash; see below.</p>
+      <p class="cap">Pass&nbsp;1 rated every app &ldquo;Buildable today&rdquo;. Hand&#8209;verified truth shown.</p>
       <div class="bars" id="c-build"></div>
     </div>
   </div>
@@ -257,19 +266,18 @@ TEMPLATE = r"""<meta charset="utf-8">
     </table>
   </div>
   <p class="sub" style="margin-top:.7rem">
-    Sort by any column. <span class="pill warn">recovered</span> = defeated pass&nbsp;1, rescued by a later loop.
-    <span class="pill rev">review</span> = the two independent passes disagreed, so a human should arbitrate &mdash; that flag <em>is</em> the loop&rsquo;s product.
-    Machine-readable: <a href="data/findings.csv">findings.csv</a> &middot; <a href="data/findings.json">findings.json</a> &middot; <a href="llms.txt">llms.txt</a>.
+    Sort by any column. <span class="pill warn">recovered</span> &mdash; defeated pass&nbsp;1, rescued by a later loop.
+    <span class="pill rev">review</span> &mdash; the two independent passes disagreed; a human arbitrates. That flag is the verification loop&rsquo;s output.
   </p>
 </section>
 
 <section>
   <h2>The agent</h2>
   <p class="prose">
-    A real <b>MCP client</b>, not a REST wrapper: it opens a Model Context Protocol session against
-    Composio&rsquo;s hosted server over streamable HTTP and calls tools it discovers there at runtime.
+    A real <b>MCP client</b>, not a REST wrapper. It opens a Model Context Protocol session against
+    Composio&rsquo;s hosted server over streamable HTTP and calls tools discovered there at runtime.
     The server exposes only Composio&rsquo;s meta&#8209;tool layer, so every underlying tool call is
-    routed through <code>COMPOSIO_MULTI_EXECUTE_TOOL</code>. Per app, three hops:
+    routed through <code>COMPOSIO_MULTI_EXECUTE_TOOL</code>. Three hops per app:
   </p>
 
   <div class="pipe">
@@ -277,48 +285,47 @@ TEMPLATE = r"""<meta charset="utf-8">
     <div class="step"><b>2 &middot; fetch</b>SEARCH_FETCH_URL_CONTENT</div><span class="arrow">&rarr;</span>
     <div class="step"><b>3 &middot; extract</b>SEARCH_GROQ_CHAT &rarr; strict JSON</div>
   </div>
-  <p class="sub">100 apps &times; 3 hops, 6 pipelines in flight &mdash; 125&nbsp;s end to end.</p>
+  <p class="sub">100 apps &times; 3 hops, 6 pipelines in flight. 125&nbsp;s end to end.</p>
 
   <div class="callout">
-    <p><b>The bug that cost the most time.</b> Batching many apps into one
-    <code>MULTI_EXECUTE_TOOL</code> call looked like the obvious optimisation. It silently truncates:
-    the moment a batch carries more than one tool call, every response collapses to a
-    <code>data_preview</code> stub instead of full <code>data</code>. The pipeline reported success and
-    produced nothing. <b>Fix:</b> one tool call per request, concurrency across apps instead of inside
-    the batch.</p>
+    <p><b>Engineering note: silent truncation.</b> Batching many apps into a single
+    <code>MULTI_EXECUTE_TOOL</code> call is the obvious optimisation, and it fails quietly. Once a batch
+    carries more than one tool call, every response collapses to a <code>data_preview</code> stub instead
+    of full <code>data</code>; the pipeline reports success and returns nothing. <b>Resolution:</b> one
+    tool call per request, with concurrency across apps rather than inside the batch.</p>
   </div>
 
   <h3>Where a human was needed</h3>
   <ul class="tight prose">
-    <li><b>Calibration.</b> Pass&nbsp;1 rated <em>100% of apps</em> &ldquo;Buildable today&rdquo; at &ldquo;High&rdquo; confidence. An LLM asked to judge feasibility from marketing&#8209;adjacent docs is relentlessly optimistic. A human had to notice the uniformity and write the skeptical rubric.</li>
-    <li><b>Arbitration.</b> Where the two passes disagreed, a human read the real docs. That is 43% of the graded cells &mdash; and where nearly all the errors live.</li>
-    <li><b>Category judgment.</b> 13 of 98 categories differ from the brief&rsquo;s buckets. Most are defensible (Snowflake as data, Devin as dev&#8209;infra); a few are plainly wrong (Paygent&nbsp;Connect as &ldquo;AI/Research&rdquo; &mdash; it is a payment gateway).</li>
-    <li><b>Getting unstuck.</b> The two Meta apps needed a human to supply the fallback doc URLs the agent could not search its way to.</li>
+    <li><b>Calibration.</b> Pass&nbsp;1 rated <em>100% of apps</em> &ldquo;Buildable today&rdquo; at &ldquo;High&rdquo; confidence. A model judging feasibility from marketing&#8209;adjacent documentation is systematically optimistic. A human identified the uniformity and wrote the skeptical rubric.</li>
+    <li><b>Arbitration.</b> Where the two passes disagreed, a human read the primary docs: 43% of graded cells, containing nearly all of the errors.</li>
+    <li><b>Category judgment.</b> 13 of 98 categories differ from the brief&rsquo;s buckets. Most are defensible (Snowflake as data, Devin as dev&#8209;infra); one is not &mdash; Paygent&nbsp;Connect classified as &ldquo;AI/Research&rdquo; when it is a payment gateway.</li>
+    <li><b>Unblocking.</b> The two Meta apps required a human to supply the fallback documentation URLs the agent could not reach via search.</li>
   </ul>
 </section>
 
 <section>
-  <h2>Verification &mdash; and what it actually taught us</h2>
+  <h2>Verification</h2>
   <p class="prose">
-    Three independent loops, then a human. A 30&#8209;app sample, weighted toward the hard cases (every
-    gated app, both failures, the thin&#8209;doc obscurities, the category disputes), was re&#8209;researched
-    by a <b>second pass with a different angle</b> &mdash; a gating&#8209;focused query and a deliberately
-    skeptical rubric. The six apps that beat both scrapers then got a <b>third loop driving a real
-    browser</b>. Everything is graded against a <b>hand&#8209;verified ground truth</b> built by reading the
-    real docs.
+    Three independent loops, then a human. A 30&#8209;app sample &mdash; weighted toward the hard cases:
+    every gated app, both pass&#8209;1 failures, the thin&#8209;documentation outliers, the category disputes
+    &mdash; was re&#8209;researched by a <b>second pass with a different angle</b>: a gating&#8209;focused query
+    and a deliberately skeptical rubric. The six apps that defeated both scraping passes then received
+    a <b>third loop driving a real browser</b>. All three are graded against a <b>hand&#8209;verified
+    ground truth</b> built from the primary documentation.
   </p>
 
   <div class="callout crit">
-    <p><b>The uncomfortable result: a blind second pass does not make the agent more accurate.</b>
-    Skepticism just trades false optimism for false pessimism. It correctly gated Amazon&nbsp;SP&#8209;API
-    and PitchBook &mdash; and wrongly gated Salesforce and Klaviyo, which are genuinely self&#8209;serve.
-    Overall accuracy moved <span id="v-p1p2">&mdash;</span>. Re&#8209;running a model against itself is not verification.</p>
+    <p><b>A blind second pass does not improve accuracy.</b> Skepticism trades false optimism for
+    false pessimism: it correctly gated Amazon&nbsp;SP&#8209;API and PitchBook, and wrongly gated
+    Salesforce and Klaviyo, which are genuinely self&#8209;serve. Overall accuracy moved
+    <span id="v-p1p2">&mdash;</span>. Re&#8209;running a model against itself is not verification.</p>
   </div>
 
   <div class="two">
     <div class="card">
       <h3>Per&#8209;field accuracy vs ground truth</h3>
-      <p class="cap">Pass&nbsp;1 &rarr; pass&nbsp;2. Honest: mostly a wash.</p>
+      <p class="cap">Pass&nbsp;1 &rarr; pass&nbsp;2. Net change is approximately zero.</p>
       <div class="tablewrap" style="border:0">
         <table><thead><tr><th>Field</th><th style="text-align:right">Pass 1</th><th style="text-align:right">Pass 2</th></tr></thead>
         <tbody id="v-fields"></tbody></table>
@@ -330,17 +337,17 @@ TEMPLATE = r"""<meta charset="utf-8">
       <div class="bars" id="v-agree"></div>
       <p class="sub" style="margin-top:.9rem">
         Where the passes <b>agree</b> they are <span id="v-agacc">&mdash;</span> accurate. Where they
-        <b>disagree</b>, neither is reliably right (pass&nbsp;1 wins <span id="v-d1">&mdash;</span>,
-        pass&nbsp;2 wins <span id="v-d2">&mdash;</span>). <b>Disagreement localises the errors.</b>
+        <b>disagree</b>, neither is reliably correct (pass&nbsp;1 correct <span id="v-d1">&mdash;</span>,
+        pass&nbsp;2 correct <span id="v-d2">&mdash;</span>). <b>Disagreement localises the errors.</b>
       </p>
     </div>
   </div>
 
-  <h3>So the loop&rsquo;s real payoff is telling you where to look</h3>
+  <h3>Agreement localises error, which is what makes the human check affordable</h3>
   <p class="prose">
-    Agreement is the trust signal. Send only the disagreements to a human, and accuracy climbs from
-    <b><span id="v-s1">&mdash;</span> to <span id="v-s3">&mdash;</span></b> while the human reads just
-    <span id="v-load">&mdash;</span> of the cells &mdash; not all of them.
+    Agreement is the trust signal. Routing only the disagreements to a human raises accuracy from
+    <b><span id="v-s1">&mdash;</span> to <span id="v-s3">&mdash;</span></b>, while the human reviews
+    <span id="v-load">&mdash;</span> of the cells rather than all of them.
   </p>
   <div class="card" style="max-width:720px">
     <h3>Accuracy by stage</h3>
@@ -348,66 +355,68 @@ TEMPLATE = r"""<meta charset="utf-8">
     <div class="bars" id="v-stages"></div>
   </div>
 
-  <h2 style="font-size:1.1rem;margin-top:3rem">Loop 3 &mdash; browser&#8209;use, aimed at the apps that beat the scrapers</h2>
+  <h2 style="font-size:1.1rem;margin-top:3rem">Loop 3 &mdash; browser&#8209;use on the apps that defeated both scrapers</h2>
   <p class="prose">
-    Passes 1 and 2 both read whatever a fetcher could scrape, so they fail the same way on the same
-    pages: JS&#8209;rendered portals, marketing shells, dead links, non&#8209;English sites. A third loop drove
-    a <b>real cloud browser</b> over the six hardest apps &mdash; it navigates, clicks and renders before
-    reading. (It found that <code>ipayx.ai/docs</code>, a URL in the brief&rsquo;s own hint list, is a
-    <b>404</b>; the browser recovered by going to the homepage and clicking &ldquo;Developers&rdquo;.)
+    Passes 1 and 2 both read whatever a fetcher could scrape, so they fail identically on the same
+    pages: JavaScript&#8209;rendered portals, marketing shells, dead links, non&#8209;English sites. A third
+    loop drove a <b>real cloud browser</b> across the six hardest apps, navigating and rendering before
+    reading. It established that <code>ipayx.ai/docs</code> &mdash; a URL in the brief&rsquo;s own hint
+    list &mdash; returns <b>404</b>, and recovered by opening the homepage and following the
+    &ldquo;Developers&rdquo; link.
   </p>
 
   <div class="two">
     <div class="card">
       <h3>Accuracy on the 6 hardest apps</h3>
-      <p class="cap">24 graded cells. Browser beats pass&nbsp;1 &mdash; and loses to pass&nbsp;2.</p>
+      <p class="cap">24 graded cells. The browser exceeds pass&nbsp;1 and trails pass&nbsp;2.</p>
       <div class="bars" id="v-browser"></div>
       <p class="sub" style="margin-top:.9rem">
-        Naive 3&#8209;way majority voting is <b>worse than pass&nbsp;2 alone</b>. More loops is not more truth.
+        Naive 3&#8209;way majority voting scores <b>below pass&nbsp;2 alone</b>. Loop count does not improve
+        accuracy; loop selection does.
       </p>
     </div>
     <div class="card">
-      <h3>What rendering the page bought us</h3>
-      <p class="cap">Specialist, not oracle.</p>
+      <h3>What rendering the page provided</h3>
+      <p class="cap">A specialist instrument, not a better oracle.</p>
       <p style="font-size:.85rem;margin:0 0 .3rem"><b style="color:var(--good)">Fixed</b> &mdash; cells both scrapers got wrong:</p>
       <ul class="tight" id="v-fixed" style="font-size:.82rem"></ul>
-      <p style="font-size:.85rem;margin:.7rem 0 .3rem"><b style="color:var(--crit)">Broke</b> &mdash; <span id="v-broke-n">&mdash;</span> cells a scraper had right, incl. reading marketing copy as &ldquo;self&#8209;serve&rdquo; and over&#8209;claiming MCP.</p>
+      <p style="font-size:.85rem;margin:.7rem 0 .3rem"><b style="color:var(--crit)">Regressed</b> &mdash; <span id="v-broke-n">&mdash;</span> cells a scraping pass had correct, by reading marketing copy as &ldquo;self&#8209;serve&rdquo; and over&#8209;claiming MCP support.</p>
     </div>
   </div>
 
   <div class="callout">
-    <p><b>So: use each loop where it is strong, never as a vote.</b> Browser&#8209;use is the right tool when
-    scraped text is thin, dead, or non&#8209;English &mdash; it correctly re&#8209;classified <b>Paygent Connect</b>
-    as gated, which both scraping passes called &ldquo;self&#8209;serve, buildable today&rdquo;. But it reads
-    marketing pages optimistically. Its output is <em>evidence</em>, not a verdict.</p>
+    <p><b>Each loop is applied where it is strong, never as a vote.</b> Browser&#8209;use is the correct
+    instrument when scraped text is thin, dead, or non&#8209;English: it re&#8209;classified <b>Paygent
+    Connect</b> as gated, where both scraping passes reported &ldquo;self&#8209;serve, buildable today&rdquo;.
+    It also reads marketing pages optimistically. Its output is treated as <em>evidence</em>, not a verdict.</p>
   </div>
 
   <div class="two">
     <div class="card">
       <h3>Hits &mdash; recovered failures</h3>
-      <p class="cap">Both Meta apps defeated pass&nbsp;1 with a repeatable HTTP&nbsp;501.</p>
+      <p class="cap">Both Meta apps defeated pass&nbsp;1 with a reproducible HTTP&nbsp;501.</p>
       <ul class="tight">
-        <li><b>WhatsApp Business</b> &mdash; search 501&rsquo;d again; recovered by <b>bypassing search</b> and fetching curated docs directly.</li>
-        <li><b>Threads (Meta)</b> &mdash; recovered simply by <b>reframing the query</b>; the 501 was triggered by the phrasing, not the domain.</li>
+        <li><b>WhatsApp Business</b> &mdash; search returned 501 again; recovered by <b>bypassing search</b> and fetching curated documentation directly.</li>
+        <li><b>Threads (Meta)</b> &mdash; recovered by <b>reframing the query</b>. The 501 was triggered by phrasing, not by the domain.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Misses &mdash; shown honestly</h3>
-      <p class="cap">The ceiling of a two&#8209;pass automated approach.</p>
+      <h3>Misses, reported in full</h3>
+      <p class="cap">The ceiling of an automated multi&#8209;pass approach.</p>
       <ul class="tight">
-        <li><b><span id="v-bw">&mdash;</span> cells where both passes agreed and were both wrong.</b> A human never sees these, because nothing flags them. Only spot&#8209;checking agreements catches them.</li>
-        <li><b>Paygent Connect</b> &mdash; wrong in both scraping passes (a contact&#8209;sales gateway called &ldquo;self&#8209;serve, buildable today&rdquo;). The browser loop fixed the gating call but <em>still</em> overrated buildability: it said &ldquo;workaround&rdquo; where the truth is <b>Blocked</b>. Not fully solved.</li>
-        <li><b>existing_mcp</b> is the noisiest field &mdash; &ldquo;has an MCP&rdquo; blurs first&#8209;party vs community servers.</li>
+        <li><b><span id="v-bw">&mdash;</span> cells where both passes agreed and were both wrong.</b> Nothing flags these, so a reviewer never sees them. Only spot&#8209;checking agreements surfaces them.</li>
+        <li><b>Paygent Connect</b> &mdash; incorrect in both scraping passes, which described a contact&#8209;sales gateway as &ldquo;self&#8209;serve, buildable today&rdquo;. The browser loop corrected the gating call but still overrated buildability, reporting &ldquo;workaround&rdquo; where the truth is <b>Blocked</b>. Unresolved.</li>
+        <li><b>existing_mcp</b> is the noisiest field: &ldquo;has an MCP&rdquo; conflates first&#8209;party and community servers.</li>
+        <li>Ground truth is one researcher&rsquo;s reading of the primary docs, so these figures measure agreement with a careful human, not objective truth.</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Proof &mdash; run it yourself</h2>
-  <p class="prose sub">Every number on this page is generated from the committed JSON outputs; the page is built by <code>build_page.py</code>, so it cannot drift from the data.</p>
-<pre><code>git clone &lt;repo&gt; &amp;&amp; cd composio-assignment
-python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+  <h2>Reproducing this</h2>
+  <p class="prose sub">Every figure on this page is generated from the pipeline&rsquo;s JSON output by <code>build_page.py</code>, so the page cannot drift from the data behind it. The full dataset is embedded in this file.</p>
+<pre><code>python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
 export COMPOSIO_MCP_API_KEY=&quot;ck_&hellip;&quot;      # from app.composio.dev
 
 .venv/bin/python agent/list_tools.py          # confirm the MCP server + its tools
@@ -419,36 +428,32 @@ python build_findings.py                      # merge &rarr; data/findings.{csv,
 python build_page.py                          # rebuild this page</code></pre>
   <h3>For humans, and for agents</h3>
   <p class="prose sub">
-    The same findings, in the shape each reader wants. Every row carries its provenance
-    (<code>source</code>, <code>in_verification_sample</code>, <code>browser_checked</code>) and, crucially,
-    <code>needs_human_review</code> &mdash; the disagreement flag. An agent consuming this should trust the
-    unflagged rows and escalate the rest.
+    The dataset ships inside this file, so the downloads below work offline with no server. Every row
+    carries its provenance &mdash; <code>source</code>, <code>in_verification_sample</code>,
+    <code>browser_checked</code> &mdash; and <code>needs_human_review</code>, the disagreement flag set on
+    24 of 100 rows. An agent consuming this should trust the unflagged rows and escalate the remainder.
   </p>
   <div class="two">
     <div class="card">
-      <h3>Machine&#8209;readable</h3>
+      <h3>Download</h3>
       <ul class="tight" style="font-size:.84rem">
-        <li><a href="data/findings.csv">findings.csv</a> &mdash; canonical table, 100 rows</li>
-        <li><a href="data/findings.json">findings.json</a> &mdash; same, as JSON</li>
-        <li><a href="llms.txt">llms.txt</a> &mdash; schema, provenance, and trust caveats for an LLM</li>
+        <li><a href="__CSV_URI__" download="findings.csv">findings.csv</a> &mdash; canonical table, 100 rows</li>
+        <li><a href="__JSON_URI__" download="findings.json">findings.json</a> &mdash; the same rows as JSON</li>
+        <li><a href="__LLMS_URI__" download="llms.txt">llms.txt</a> &mdash; schema, provenance and trust caveats</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Raw loop output</h3>
-      <ul class="tight" style="font-size:.84rem">
-        <li><a href="data/pass1_results.json">pass1_results.json</a> &mdash; loop 1, all 100</li>
-        <li><a href="data/pass2_sample.json">pass2_sample.json</a> &mdash; loop 2, 30&#8209;app sample</li>
-        <li><a href="data/pass3_browser.json">pass3_browser.json</a> &mdash; loop 3, browser, 6 apps</li>
-        <li><a href="data/ground_truth.json">ground_truth.json</a> &mdash; the human check</li>
-        <li><a href="data/verification_report.json">verification_report.json</a> &mdash; the grading above</li>
-      </ul>
+      <h3>Read it programmatically</h3>
+      <p style="font-size:.84rem;margin:0 0 .4rem">All 100 rows and the full grading report are embedded as JSON in this page:</p>
+<pre style="font-size:.76rem;margin:0"><code>JSON.parse(document.getElementById(&#39;d-apps&#39;).textContent)
+JSON.parse(document.getElementById(&#39;d-report&#39;).textContent)</code></pre>
     </div>
   </div>
 </section>
 
 <footer>
-  <p>Research agent built on Composio&rsquo;s MCP server &middot; llama&#8209;3.3&#8209;70b for extraction &middot; Exa for search and fetch.
-  Every figure derives from the committed pipeline output. Two apps defeated pass&nbsp;1; both were recovered on pass&nbsp;2 and are shown as failures anyway.</p>
+  <p>Research agent built on Composio&rsquo;s MCP server &middot; llama&#8209;3.3&#8209;70b for extraction &middot; Exa for search and fetch &middot; cloud browser for loop&nbsp;3.
+  Every figure derives from the pipeline output embedded in this file. Two apps defeated pass&nbsp;1; both were recovered by later loops and remain labelled as failures.</p>
 </footer>
 </div>
 
@@ -533,7 +538,7 @@ bars(document.getElementById('c-build'), [
   {k:'Blocked', v:bTally['Blocked'], cls:'crit'},
 ]);
 document.querySelector('#c-build').insertAdjacentHTML('afterend',
-  '<p class="cap" style="margin:.75rem 0 0">Hand&#8209;verified truth on the 30&#8209;app sample. Pass&nbsp;1 put all 30 in the green bar.</p>');
+  '<p class="cap" style="margin:.75rem 0 0">Hand&#8209;verified truth, 30&#8209;app sample. Pass&nbsp;1 placed all 30 in the green bar.</p>');
 
 /* ---------- verification numbers ---------- */
 const pf = REP.per_field, ag = REP.agreement_analysis, st = REP.accuracy_by_stage;
@@ -664,7 +669,10 @@ def build() -> str:
             .replace("__CSS__", CSS)
             .replace("__APPS__", embed(findings))
             .replace("__REPORT__", embed(report))
-            .replace("__TRUTH__", embed(truth)))
+            .replace("__TRUTH__", embed(truth))
+            .replace("__CSV_URI__", CSV_URI)
+            .replace("__JSON_URI__", JSON_URI)
+            .replace("__LLMS_URI__", LLMS_URI))
 
 
 if __name__ == "__main__":
