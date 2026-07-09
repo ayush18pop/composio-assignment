@@ -25,6 +25,7 @@ Usage: python agent/score.py
 """
 
 import json
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,6 +66,51 @@ def core_value(record, field):
     if record is None or "error" in record:
         return None
     return record.get(field)
+
+
+def score_browser_loop(pass1, pass2, truth_by_num):
+    """Loop 3: browser-use, run only on the hard subset (both-passes-wrong / pass-1 failures /
+    thin or non-English docs). Reports honestly -- rendering the page is a specialist tool, not a
+    better oracle."""
+    p3_file = DATA / "pass3_browser.json"
+    if not p3_file.exists():
+        return None
+    p3 = {r["num"]: r for r in json.loads(p3_file.read_text())}
+
+    c1 = c2 = c3 = cmaj = tot = 0
+    fixed, broken = [], []
+    for n, rec in sorted(p3.items()):
+        t = truth_by_num.get(n)
+        if not t:
+            continue
+        for f in CORE_FIELDS:
+            tot += 1
+            x = t[f]
+            a, b, c = core_value(pass1.get(n), f), core_value(pass2.get(n), f), core_value(rec, f)
+            c1 += a == x
+            c2 += b == x
+            c3 += c == x
+            votes = [z for z in (a, b, c) if z is not None]
+            if votes:
+                win, cnt = Counter(votes).most_common(1)[0]
+                cmaj += cnt > 1 and win == x
+            if a != x and b != x and c == x:
+                fixed.append({"app": rec["app"], "field": f, "pass1": a, "pass2": b, "browser": c, "truth": x})
+            if (a == x or b == x) and c != x:
+                broken.append({"app": rec["app"], "field": f, "truth": x, "browser": c})
+
+    pc = lambda v: round(100 * v / tot, 1) if tot else 0
+    return {
+        "subset_apps": [r["app"] for r in sorted(p3.values(), key=lambda r: r["num"])],
+        "why_these": {r["app"]: r.get("why_selected", "") for r in p3.values()},
+        "cells": tot,
+        "pass1_pct": pc(c1), "pass2_pct": pc(c2), "browser_pct": pc(c3), "majority_vote_pct": pc(cmaj),
+        "fixed_by_browser": fixed,
+        "broken_by_browser": broken,
+        "note": ("Browser-use is a specialist, not a better oracle. It rescues the failure mode scraping "
+                 "cannot -- JS-rendered, 404-routing and non-English pages -- but reads marketing copy "
+                 "optimistically and over-claims MCP. Naive 3-way majority voting is WORSE than pass 2 alone."),
+    }
 
 
 def main():
@@ -138,6 +184,7 @@ def main():
         "pass1_failures_recovered_by_pass2": [r["app"] for r in pass2.values() if r.get("pass1_failure_recovered")],
         "disagreements": disagreements,
         "both_passes_agreed_but_wrong": both_wrong_agreed,
+        "browser_loop": score_browser_loop(pass1, pass2, {t["num"]: t for t in truth_list}),
     }
     (DATA / "verification_report.json").write_text(json.dumps(report, indent=2))
 
@@ -164,6 +211,17 @@ def main():
     print(f"  stage 2  blind skeptical pass 2 ................ {st['stage2_blind_pass2_pct']}%")
     print(f"  stage 3  agreement + human-arbitrated diffs .... {st['stage3_agreement_plus_human_pct']}%   "
           f"(human reviews only {st['human_review_load_pct']}% of cells)")
+    bl = report.get("browser_loop")
+    if bl:
+        print(f"\nLOOP 3 -- BROWSER-USE on the {len(bl['subset_apps'])} hardest apps ({bl['cells']} cells)")
+        print(f"  pass 1 (scrape) {bl['pass1_pct']}%   pass 2 (skeptical) {bl['pass2_pct']}%   "
+              f"browser {bl['browser_pct']}%   3-way majority {bl['majority_vote_pct']}%")
+        print(f"  browser FIXED {len(bl['fixed_by_browser'])} cell(s) both scraping passes missed:")
+        for f in bl["fixed_by_browser"]:
+            print(f"    + {f['app']}/{f['field']}: {f['pass1']} | {f['pass2']} -> {f['browser']}")
+        print(f"  browser BROKE {len(bl['broken_by_browser'])} cell(s) a scraping pass had right.")
+        print("  -> a specialist, not a better oracle; majority voting is worse than pass 2 alone.")
+
     print(f"\nPass-1 failures recovered by pass 2: {report['pass1_failures_recovered_by_pass2'] or 'none'}")
     print(f"Wrote {DATA / 'verification_report.json'}")
 

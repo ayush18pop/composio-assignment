@@ -4,13 +4,13 @@ Take-home for Composio's **AI Product Ops Intern** role.
 
 An agent built on **Composio's own MCP server** researched 100 apps — auth method, self-serve vs.
 gated access, API surface, whether an MCP server already exists, and buildability as an agent
-toolkit — then a second pass and a human tried to prove it wrong.
+toolkit — then two more independent loops and a human tried to prove it wrong.
 
 **→ [Live case study](#) · [`index.html`](index.html)**  *(replace with the deployed URL)*
 
 | | |
 |---|---|
-| Apps profiled unattended | **98 / 100** |
+| Apps with findings | **100 / 100** (98 unattended, 2 recovered) |
 | Full 100-app pass | **125 s** |
 | Self-serve | **64%** |
 | Already ship an MCP server | **45%** |
@@ -20,24 +20,25 @@ toolkit — then a second pass and a human tried to prove it wrong.
 
 ## The headline findings
 
-1. **Auth is a two-horse race, and the horses run together.** OAuth2 (64) and API key (62) are
+1. **Auth is a two-horse race, and the horses run together.** OAuth2 (66) and API key (62) are
    effectively tied, and most apps offering one also offer the other. Build that pair first and you
    cover nearly the whole catalog.
-2. **Two-thirds are self-serve.** The gated third clusters in Finance/Fintech and enterprise data
+2. **Two-thirds are self-serve** (63 of 100). The gated third clusters in Finance/Fintech and enterprise data
    (PitchBook, DealCloud, Amazon SP-API, Ahrefs). Those need partnerships, not engineering.
-3. **REST is universal; GraphQL is a rounding error.** 86 of 98 are REST-only; the 11 with any
+3. **REST is universal; GraphQL is a rounding error.** 88 of 100 are REST-only; the 11 with any
    GraphQL all ship REST too. A REST-first generator covers 100% of the set.
-4. **Nearly half already ship their own MCP server** (44 of 98). The job is shifting from *building*
+4. **Nearly half already ship their own MCP server** (45 of 100). The job is shifting from *building*
    integrations toward *wrapping and normalising* what vendors publish themselves.
 5. **The most common blocker is commercial, not technical.** Almost nothing here lacks an API. What
    stops a toolkit is a paid plan, an approval queue, or a "contact sales" wall.
 
-## What the verification loop actually taught us
+## What the verification loops actually taught us
 
-This is the part worth reading. A 30-app sample — weighted toward every gated app, both pass-1
-failures, the thin-doc obscurities, and the category disputes — was re-researched by a second pass
-with a *different angle* (gating-focused query + a deliberately skeptical rubric), then graded
-against a **hand-verified ground truth** built by reading the real docs.
+This is the part worth reading. **Three independent loops, then a human.** A 30-app sample — weighted
+toward every gated app, both pass-1 failures, the thin-doc obscurities, and the category disputes —
+was re-researched by a second pass with a *different angle* (gating-focused query + a deliberately
+skeptical rubric). The six apps that beat both scrapers then got a **third loop driving a real cloud
+browser**. Everything is graded against a **hand-verified ground truth** built by reading the real docs.
 
 **A blind second pass does not make the agent more accurate.** Skepticism just trades false optimism
 for false pessimism: it correctly gated Amazon SP-API and PitchBook, and wrongly gated Salesforce and
@@ -59,15 +60,41 @@ The human reads 43% of the cells instead of 100%. The residual error is 14 cells
 agreed and were both wrong — nothing flags those, so only spot-checking agreements catches them.
 That is the honest ceiling of a two-pass automated approach.
 
+### Loop 3 — browser-use, and why more loops is not more truth
+
+Passes 1 and 2 both read whatever a fetcher could scrape, so they fail the same way on the same
+pages. Loop 3 drives a **real cloud browser** (`BROWSER_TOOL_CREATE_TASK` → poll `WATCH_TASK`) over the
+six hardest apps: it navigates, clicks and renders before reading. It discovered that `ipayx.ai/docs`
+— a URL in the brief's own hint list — is a **404**, and recovered by opening the homepage and
+clicking "Developers".
+
+On those 6 apps (24 graded cells):
+
+| Loop | Accuracy |
+|---|---|
+| 1 · scrape | 25.0% |
+| 2 · skeptical | **79.2%** |
+| 3 · browser-use | 58.3% |
+| naive 3-way majority vote | 50.0% |
+
+**Browser-use is a specialist, not a better oracle.** It fixed 2 cells both scrapers got wrong —
+including re-classifying **Paygent Connect** as gated, which both scraping passes called "self-serve,
+buildable today" — but it broke 7 cells a scraper had right, reading marketing copy as "self-serve"
+and over-claiming MCP. And **naive majority voting across the three loops is worse than pass 2 alone.**
+
+The lesson: use each loop where it is strong, never as a vote. Browser-use is the right tool when
+scraped text is thin, dead, or non-English. Its output is *evidence*, not a verdict.
+
 ## Honest failures
 
 - **WhatsApp Business and Threads (Meta)** defeated pass 1 — `COMPOSIO_SEARCH_WEB` returns a
   reproducible HTTP 501 on Meta developer-doc queries. Pass 2 recovered both: WhatsApp by *bypassing
   search* and fetching curated docs directly, Threads simply by *reframing the query* (the 501 was
   triggered by phrasing, not the domain). Both are still shown as failures on the page.
-- **Paygent Connect is wrong in both passes.** Thin, partly Japanese-language docs; both passes called
-  a contact-sales payment gateway "self-serve, buildable today". It also got the category wrong
-  (AI/Research — it's a payment gateway).
+- **Paygent Connect** — wrong in both *scraping* passes (a contact-sales payment gateway called
+  "self-serve, buildable today"), and it got the category wrong too (AI/Research). The browser loop
+  fixed the gating call but *still* overrated buildability: "workaround" where the truth is
+  **Blocked**. Not fully solved.
 - **`existing_mcp` is the noisiest field.** "Has an MCP" blurs first-party vs. community servers.
 - Pass 1 rated **100% of apps "Buildable today" at "High" confidence.** An LLM judging feasibility
   from marketing-adjacent docs is relentlessly optimistic. A human had to notice the uniformity.
@@ -112,9 +139,11 @@ export COMPOSIO_MCP_API_KEY="ck_…"          # never commit this
 # optional: export COMPOSIO_MCP_URL="https://connect.composio.dev/mcp"   (the default)
 
 .venv/bin/python agent/list_tools.py         # sanity: connect + list the MCP server's tools
-.venv/bin/python agent/research_agent.py     # pass 1  → data/pass1_results.json   (~125 s)
-.venv/bin/python agent/verify_agent.py       # pass 2  → data/pass2_sample.json    (~70 s)
+.venv/bin/python agent/research_agent.py     # loop 1  → data/pass1_results.json   (~125 s)
+.venv/bin/python agent/verify_agent.py       # loop 2  → data/pass2_sample.json    (~70 s)
+.venv/bin/python agent/browser_pass.py       # loop 3  → data/pass3_browser.json   (~275 s)
 .venv/bin/python agent/score.py              # grade   → data/verification_report.json
+python build_findings.py                     # merge   → data/findings.{csv,json} + llms.txt
 python build_page.py                         # rebuild index.html from the JSON
 ```
 
@@ -128,15 +157,20 @@ Smoke-test the pipeline on 5 apps first with `agent/research_agent.py --limit 5`
 | Path | What it is |
 |---|---|
 | `agent/research_agent.py` | Pass 1 — MCP client, researches all 100 apps |
-| `agent/verify_agent.py` | Pass 2 — skeptical re-check of a 30-app sample, with fallback chain |
-| `agent/score.py` | Grades both passes vs. ground truth; emits the verification report |
+| `agent/verify_agent.py` | Loop 2 — skeptical re-check of a 30-app sample, with fallback chain |
+| `agent/browser_pass.py` | Loop 3 — real browser-use over the 6 hardest apps |
+| `agent/score.py` | Grades all loops vs. ground truth; emits the verification report |
 | `agent/list_tools.py` | Debug helper — connects and lists the MCP server's tools |
+| `build_findings.py` | Merges loops into `findings.{csv,json}` + `llms.txt` (agent-consumable) |
 | `build_page.py` | Renders `index.html` from the JSON, so the page can't drift from the data |
 | `data/apps.json` | The 100-app input set |
 | `data/verify_sample.json` | The 30-app verification sample + curated fallback doc URLs |
 | `data/ground_truth.json` | Hand-verified truth for the sample (the human check) |
 | `data/pass1_results.json` | Pass-1 output — all 100 apps |
-| `data/pass2_sample.json` | Pass-2 output — the 30-app sample |
+| `data/pass2_sample.json` | Loop-2 output — the 30-app sample |
+| `data/pass3_browser.json` | Loop-3 output — browser-use over 6 apps |
+| `data/findings.{csv,json}` | **Canonical merged findings, all 100 apps, with provenance** |
+| `llms.txt` | Schema, provenance and trust caveats for an agent consumer |
 | `data/verification_report.json` | Per-field accuracy, agreement analysis, staged accuracy |
 | `index.html` | The single self-contained deliverable page |
 | `ASSIGNMENT.md` | The original brief |
@@ -149,6 +183,14 @@ host works:
 ```bash
 npx vercel deploy --prod    # or drag index.html onto app.netlify.com/drop
 ```
+
+## Consuming this as an agent
+
+`data/findings.csv` / `data/findings.json` carry every row's provenance: `source`
+(`pass1` | `recovered-pass2` | `recovered-browser`), `in_verification_sample`, `browser_checked`, and
+crucially **`needs_human_review`** — set when the two independent passes disagreed on any core field.
+24 of 100 rows carry that flag. Errors concentrate there. Trust the unflagged rows; escalate the rest.
+`llms.txt` states the schema and the trust caveats.
 
 ## Notes and limitations
 

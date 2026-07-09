@@ -20,7 +20,7 @@ def embed(obj) -> str:
     return json.dumps(obj, separators=(",", ":")).replace("</", "<\\/")
 
 
-pass1 = json.loads((DATA / "pass1_results.json").read_text())
+findings = json.loads((DATA / "findings.json").read_text())
 report = json.loads((DATA / "verification_report.json").read_text())
 truth = json.loads((DATA / "ground_truth.json").read_text())["truth"]
 
@@ -140,6 +140,7 @@ tr.failed td{color:var(--crit)}
 }
 .pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}
 .pill.mcp{color:var(--bar)}
+.pill.rev{color:var(--bar-3);border-color:var(--bar)}
 .count{font-size:.8rem;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
 
 /* pipeline */
@@ -189,7 +190,7 @@ TEMPLATE = r"""<meta charset="utf-8">
   </p>
 
   <div class="tiles">
-    <div class="tile"><div class="n" id="t-apps">&mdash;</div><div class="k">apps profiled by the agent, unattended</div></div>
+    <div class="tile"><div class="n" id="t-apps">&mdash;</div><div class="k">apps with findings &mdash; 98 unattended, 2 recovered by the loops</div></div>
     <div class="tile"><div class="n" id="t-time">125<span class="unit">s</span></div><div class="k">wall&#8209;clock for the full 100&#8209;app pass</div></div>
     <div class="tile"><div class="n" id="t-selfserve">&mdash;</div><div class="k">self&#8209;serve &mdash; credentials without asking a human</div></div>
     <div class="tile"><div class="n" id="t-mcp">&mdash;</div><div class="k">already ship their own MCP server</div></div>
@@ -199,12 +200,12 @@ TEMPLATE = r"""<meta charset="utf-8">
 
 <section>
   <h2>The patterns</h2>
-  <p class="sub prose">Ranked by what would actually change a toolkit roadmap. Counts are over the 98 apps the agent profiled successfully.</p>
+  <p class="sub prose">Ranked by what would actually change a toolkit roadmap. Counts are over all 100 apps &mdash; 98 profiled unattended, 2 recovered by the verification loops.</p>
   <ol class="findings">
     <li><b>Auth is a two&#8209;horse race, and the horses run together.</b> OAuth2 (<span id="p-oauth">&mdash;</span>) and API&nbsp;key (<span id="p-apikey">&mdash;</span>) are effectively tied, and most apps that offer one also offer the other. Basic and bearer&#8209;token are a legacy tail. <b>Build the OAuth2 + API&#8209;key path first and you cover nearly the whole catalog.</b></li>
     <li><b>Two&#8209;thirds are self&#8209;serve &mdash; those are the easy wins.</b> <span id="p-ss">&mdash;</span> let a developer get real credentials with no human in the loop. The gated remainder is not evenly spread: it clusters in <b>Finance/Fintech and enterprise data</b> (PitchBook, DealCloud, Amazon&nbsp;SP&#8209;API, Ahrefs). Those need partnerships, not engineering.</li>
-    <li><b>REST is the universal surface. GraphQL is a rounding error.</b> <span id="p-rest">&mdash;</span> of 98 expose REST only; just <span id="p-gql">&mdash;</span> expose any GraphQL at all, and every one of those also ships REST. <b>A REST&#8209;first toolkit generator covers 100% of the set.</b></li>
-    <li><b>Nearly half the catalog already ships an MCP server.</b> <span id="p-mcp">&mdash;</span> of 98. The job is shifting from <em>building</em> integrations to <em>wrapping and normalising</em> what vendors now publish themselves &mdash; and to covering the half that still don&rsquo;t.</li>
+    <li><b>REST is the universal surface. GraphQL is a rounding error.</b> <span id="p-rest">&mdash;</span> of 100 expose REST only; just <span id="p-gql">&mdash;</span> expose any GraphQL at all, and every one of those also ships REST. <b>A REST&#8209;first toolkit generator covers 100% of the set.</b></li>
+    <li><b>Nearly half the catalog already ships an MCP server.</b> <span id="p-mcp">&mdash;</span> of 100. The job is shifting from <em>building</em> integrations to <em>wrapping and normalising</em> what vendors now publish themselves &mdash; and to covering the half that still don&rsquo;t.</li>
     <li><b>The most common blocker is commercial, not technical.</b> Almost nothing in this set lacks an API. What stops a toolkit is a paid plan, an approval queue, or a &ldquo;contact sales&rdquo; wall. <b>The bottleneck for coverage is BD, not engineering.</b></li>
   </ol>
 </section>
@@ -214,7 +215,7 @@ TEMPLATE = r"""<meta charset="utf-8">
   <div class="charts">
     <div class="card">
       <h3>Auth methods</h3>
-      <p class="cap">Apps may document more than one, so this sums past 98.</p>
+      <p class="cap">Apps may document more than one, so this sums past 100.</p>
       <div class="bars" id="c-auth"></div>
     </div>
     <div class="card">
@@ -256,7 +257,9 @@ TEMPLATE = r"""<meta charset="utf-8">
     </table>
   </div>
   <p class="sub" style="margin-top:.7rem">
-    Sort by any column. The two red rows are apps the agent could not research on pass&nbsp;1 &mdash; shown, not hidden.
+    Sort by any column. <span class="pill warn">recovered</span> = defeated pass&nbsp;1, rescued by a later loop.
+    <span class="pill rev">review</span> = the two independent passes disagreed, so a human should arbitrate &mdash; that flag <em>is</em> the loop&rsquo;s product.
+    Machine-readable: <a href="data/findings.csv">findings.csv</a> &middot; <a href="data/findings.json">findings.json</a> &middot; <a href="llms.txt">llms.txt</a>.
   </p>
 </section>
 
@@ -297,10 +300,12 @@ TEMPLATE = r"""<meta charset="utf-8">
 <section>
   <h2>Verification &mdash; and what it actually taught us</h2>
   <p class="prose">
-    A 30&#8209;app sample, weighted toward the hard cases (every gated app, both failures, the thin&#8209;doc
-    obscurities, the category disputes), was re&#8209;researched by a <b>second pass with a different
-    angle</b> &mdash; a gating&#8209;focused query and a deliberately skeptical rubric &mdash; then graded
-    against a <b>hand&#8209;verified ground truth</b> built by reading the real docs.
+    Three independent loops, then a human. A 30&#8209;app sample, weighted toward the hard cases (every
+    gated app, both failures, the thin&#8209;doc obscurities, the category disputes), was re&#8209;researched
+    by a <b>second pass with a different angle</b> &mdash; a gating&#8209;focused query and a deliberately
+    skeptical rubric. The six apps that beat both scrapers then got a <b>third loop driving a real
+    browser</b>. Everything is graded against a <b>hand&#8209;verified ground truth</b> built by reading the
+    real docs.
   </p>
 
   <div class="callout crit">
@@ -343,6 +348,40 @@ TEMPLATE = r"""<meta charset="utf-8">
     <div class="bars" id="v-stages"></div>
   </div>
 
+  <h2 style="font-size:1.1rem;margin-top:3rem">Loop 3 &mdash; browser&#8209;use, aimed at the apps that beat the scrapers</h2>
+  <p class="prose">
+    Passes 1 and 2 both read whatever a fetcher could scrape, so they fail the same way on the same
+    pages: JS&#8209;rendered portals, marketing shells, dead links, non&#8209;English sites. A third loop drove
+    a <b>real cloud browser</b> over the six hardest apps &mdash; it navigates, clicks and renders before
+    reading. (It found that <code>ipayx.ai/docs</code>, a URL in the brief&rsquo;s own hint list, is a
+    <b>404</b>; the browser recovered by going to the homepage and clicking &ldquo;Developers&rdquo;.)
+  </p>
+
+  <div class="two">
+    <div class="card">
+      <h3>Accuracy on the 6 hardest apps</h3>
+      <p class="cap">24 graded cells. Browser beats pass&nbsp;1 &mdash; and loses to pass&nbsp;2.</p>
+      <div class="bars" id="v-browser"></div>
+      <p class="sub" style="margin-top:.9rem">
+        Naive 3&#8209;way majority voting is <b>worse than pass&nbsp;2 alone</b>. More loops is not more truth.
+      </p>
+    </div>
+    <div class="card">
+      <h3>What rendering the page bought us</h3>
+      <p class="cap">Specialist, not oracle.</p>
+      <p style="font-size:.85rem;margin:0 0 .3rem"><b style="color:var(--good)">Fixed</b> &mdash; cells both scrapers got wrong:</p>
+      <ul class="tight" id="v-fixed" style="font-size:.82rem"></ul>
+      <p style="font-size:.85rem;margin:.7rem 0 .3rem"><b style="color:var(--crit)">Broke</b> &mdash; <span id="v-broke-n">&mdash;</span> cells a scraper had right, incl. reading marketing copy as &ldquo;self&#8209;serve&rdquo; and over&#8209;claiming MCP.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><b>So: use each loop where it is strong, never as a vote.</b> Browser&#8209;use is the right tool when
+    scraped text is thin, dead, or non&#8209;English &mdash; it correctly re&#8209;classified <b>Paygent Connect</b>
+    as gated, which both scraping passes called &ldquo;self&#8209;serve, buildable today&rdquo;. But it reads
+    marketing pages optimistically. Its output is <em>evidence</em>, not a verdict.</p>
+  </div>
+
   <div class="two">
     <div class="card">
       <h3>Hits &mdash; recovered failures</h3>
@@ -357,7 +396,7 @@ TEMPLATE = r"""<meta charset="utf-8">
       <p class="cap">The ceiling of a two&#8209;pass automated approach.</p>
       <ul class="tight">
         <li><b><span id="v-bw">&mdash;</span> cells where both passes agreed and were both wrong.</b> A human never sees these, because nothing flags them. Only spot&#8209;checking agreements catches them.</li>
-        <li><b>Paygent Connect</b> &mdash; wrong in both passes. Thin, partly Japanese&#8209;language docs; both passes called a contact&#8209;sales payment gateway &ldquo;self&#8209;serve, buildable today&rdquo;.</li>
+        <li><b>Paygent Connect</b> &mdash; wrong in both scraping passes (a contact&#8209;sales gateway called &ldquo;self&#8209;serve, buildable today&rdquo;). The browser loop fixed the gating call but <em>still</em> overrated buildability: it said &ldquo;workaround&rdquo; where the truth is <b>Blocked</b>. Not fully solved.</li>
         <li><b>existing_mcp</b> is the noisiest field &mdash; &ldquo;has an MCP&rdquo; blurs first&#8209;party vs community servers.</li>
       </ul>
     </div>
@@ -374,14 +413,37 @@ export COMPOSIO_MCP_API_KEY=&quot;ck_&hellip;&quot;      # from app.composio.dev
 .venv/bin/python agent/list_tools.py          # confirm the MCP server + its tools
 .venv/bin/python agent/research_agent.py      # pass 1 &rarr; data/pass1_results.json  (~125 s)
 .venv/bin/python agent/verify_agent.py        # pass 2 &rarr; data/pass2_sample.json   (~70 s)
-.venv/bin/python agent/score.py               # grade both &rarr; data/verification_report.json
+.venv/bin/python agent/browser_pass.py        # loop 3 &rarr; data/pass3_browser.json    (~275 s)
+.venv/bin/python agent/score.py               # grade all &rarr; data/verification_report.json
+python build_findings.py                      # merge &rarr; data/findings.{csv,json} + llms.txt
 python build_page.py                          # rebuild this page</code></pre>
-  <p class="sub prose">
-    Outputs in the repo: <code>data/pass1_results.json</code> (all 100),
-    <code>data/pass2_sample.json</code> (30&#8209;app second pass),
-    <code>data/ground_truth.json</code> (hand&#8209;verified), and
-    <code>data/verification_report.json</code> (the grading above).
+  <h3>For humans, and for agents</h3>
+  <p class="prose sub">
+    The same findings, in the shape each reader wants. Every row carries its provenance
+    (<code>source</code>, <code>in_verification_sample</code>, <code>browser_checked</code>) and, crucially,
+    <code>needs_human_review</code> &mdash; the disagreement flag. An agent consuming this should trust the
+    unflagged rows and escalate the rest.
   </p>
+  <div class="two">
+    <div class="card">
+      <h3>Machine&#8209;readable</h3>
+      <ul class="tight" style="font-size:.84rem">
+        <li><a href="data/findings.csv">findings.csv</a> &mdash; canonical table, 100 rows</li>
+        <li><a href="data/findings.json">findings.json</a> &mdash; same, as JSON</li>
+        <li><a href="llms.txt">llms.txt</a> &mdash; schema, provenance, and trust caveats for an LLM</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Raw loop output</h3>
+      <ul class="tight" style="font-size:.84rem">
+        <li><a href="data/pass1_results.json">pass1_results.json</a> &mdash; loop 1, all 100</li>
+        <li><a href="data/pass2_sample.json">pass2_sample.json</a> &mdash; loop 2, 30&#8209;app sample</li>
+        <li><a href="data/pass3_browser.json">pass3_browser.json</a> &mdash; loop 3, browser, 6 apps</li>
+        <li><a href="data/ground_truth.json">ground_truth.json</a> &mdash; the human check</li>
+        <li><a href="data/verification_report.json">verification_report.json</a> &mdash; the grading above</li>
+      </ul>
+    </div>
+  </div>
 </section>
 
 <footer>
@@ -396,7 +458,7 @@ python build_page.py                          # rebuild this page</code></pre>
 <script>
 const APPS = JSON.parse(document.getElementById('d-apps').textContent);
 const REP  = JSON.parse(document.getElementById('d-report').textContent);
-const OK   = APPS.filter(a => !a.error);
+const OK   = APPS.filter(a => a.buildability_verdict);
 const N    = OK.length;
 
 const pct = (n,d) => Math.round(100*n/d);
@@ -507,17 +569,37 @@ setText('v-s1', st.stage1_pass1_alone_pct + '%');
 setText('v-s3', st.stage3_agreement_plus_human_pct + '%');
 setText('v-load', st.human_review_load_pct + '%');
 
+/* ---------- loop 3: browser-use ---------- */
+const bl = REP.browser_loop;
+if (bl) {
+  bars(document.getElementById('v-browser'), [
+    {k:'1 \u00b7 scrape', v:bl.pass1_pct, cls:'s1'},
+    {k:'2 \u00b7 skeptical', v:bl.pass2_pct, cls:'s3'},
+    {k:'3 \u00b7 browser-use', v:bl.browser_pct, cls:'s2'},
+    {k:'3-way majority', v:bl.majority_vote_pct, cls:'crit'},
+  ], {suffix:'%'});
+  const shown = v => (v===null||v===undefined) ? 'no answer' : String(v);
+  document.getElementById('v-fixed').innerHTML = bl.fixed_by_browser.map(f =>
+    `<li><b>${f.app}</b> \u00b7 ${LABELS[f.field]||f.field.replace(/_/g,' ')}: ` +
+    `<span style="color:var(--crit)">${shown(f.pass1)} / ${shown(f.pass2)}</span> \u2192 ` +
+    `<span style="color:var(--good)">${shown(f.browser)}</span></li>`
+  ).join('') || '<li>none</li>';
+  setText('v-broke-n', bl.broken_by_browser.length);
+}
+
 /* ---------- table ---------- */
 const rows = APPS.map(a => ({
-  num:a.num, app:a.app, failed:!!a.error,
-  category:a.error ? (a.category_expected||'\u2014') : a.category,
+  num:a.num, app:a.app,
+  recovered:a.source && a.source.indexOf('recovered')===0,
+  review:!!a.needs_human_review,
+  browsed:!!a.browser_checked,
+  category:a.category || '\u2014',
   auth:(a.auth_methods||[]).join(', ') || '\u2014',
   self_serve_or_gated:a.self_serve_or_gated || '\u2014',
   api_surface:a.api_surface || '\u2014',
-  existing_mcp:a.existing_mcp===true ? 'Yes' : (a.error ? '\u2014' : 'No'),
-  buildability_verdict:a.error ? 'agent defeated' : a.buildability_verdict,
-  evidence:a.evidence_url || (a.urls_used||[])[0] || '',
-  blocker:a.blocker || '',
+  existing_mcp:a.existing_mcp===true ? 'Yes' : 'No',
+  buildability_verdict:a.buildability_verdict,
+  evidence:a.evidence_url || '',
 }));
 
 const cats = [...new Set(rows.map(r=>r.category))].filter(c=>c!=='\u2014').sort();
@@ -526,7 +608,6 @@ cats.forEach(c => document.getElementById('f-cat').insertAdjacentHTML('beforeend
 
 let sortKey='num', sortDir=1;
 const pillFor = r => {
-  if (r.failed) return '<span class="pill crit">agent defeated</span>';
   const v=r.buildability_verdict;
   const cls = v==='Buildable today'?'good':(v==='Blocked'?'crit':'warn');
   return `<span class="pill ${cls}">${v}</span>`;
@@ -554,9 +635,9 @@ function render(){
     return String(x).localeCompare(String(y))*sortDir;
   });
   document.getElementById('tbody').innerHTML = out.map(r => `
-    <tr class="${r.failed?'failed':''}">
+    <tr>
       <td class="num">${r.num}</td>
-      <td class="app">${r.app}</td>
+      <td class="app">${r.app}${r.recovered?' <span class="pill warn" title="defeated pass 1; recovered by a verification loop">recovered</span>':''}${r.review?' <span class="pill rev" title="the two independent passes disagreed - flagged for human review">review</span>':''}</td>
       <td>${r.category}</td>
       <td>${r.auth}</td>
       <td>${gatePill(r.self_serve_or_gated)}</td>
@@ -581,7 +662,7 @@ render();
 def build() -> str:
     return (TEMPLATE
             .replace("__CSS__", CSS)
-            .replace("__APPS__", embed(pass1))
+            .replace("__APPS__", embed(findings))
             .replace("__REPORT__", embed(report))
             .replace("__TRUTH__", embed(truth)))
 

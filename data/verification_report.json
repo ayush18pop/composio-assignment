@@ -622,5 +622,91 @@
       "both_said": "Buildable today",
       "truth": "Buildable with workaround"
     }
-  ]
+  ],
+  "browser_loop": {
+    "subset_apps": [
+      "WhatsApp Business",
+      "Threads (Meta)",
+      "fanbasis",
+      "Paygent Connect",
+      "iPayX",
+      "PitchBook"
+    ],
+    "why_these": {
+      "WhatsApp Business": "defeated pass 1 (search HTTP 501)",
+      "Threads (Meta)": "defeated pass 1 (search HTTP 501)",
+      "fanbasis": "thin docs, JS marketing shell",
+      "Paygent Connect": "wrong in BOTH passes -- thin, partly Japanese docs",
+      "iPayX": "thin docs",
+      "PitchBook": "hard gate -- enterprise only"
+    },
+    "cells": 24,
+    "pass1_pct": 25.0,
+    "pass2_pct": 79.2,
+    "browser_pct": 58.3,
+    "majority_vote_pct": 50.0,
+    "fixed_by_browser": [
+      {
+        "app": "Threads (Meta)",
+        "field": "existing_mcp",
+        "pass1": null,
+        "pass2": true,
+        "browser": false,
+        "truth": false
+      },
+      {
+        "app": "Paygent Connect",
+        "field": "self_serve_or_gated",
+        "pass1": "Self-serve",
+        "pass2": "Self-serve",
+        "browser": "Gated",
+        "truth": "Gated"
+      }
+    ],
+    "broken_by_browser": [
+      {
+        "app": "WhatsApp Business",
+        "field": "self_serve_or_gated",
+        "truth": "Gated",
+        "browser": "Mixed"
+      },
+      {
+        "app": "Threads (Meta)",
+        "field": "self_serve_or_gated",
+        "truth": "Gated",
+        "browser": "Mixed"
+      },
+      {
+        "app": "fanbasis",
+        "field": "api_surface",
+        "truth": "Limited/Undocumented",
+        "browser": "None found"
+      },
+      {
+        "app": "iPayX",
+        "field": "self_serve_or_gated",
+        "truth": "Gated",
+        "browser": "Self-serve"
+      },
+      {
+        "app": "iPayX",
+        "field": "existing_mcp",
+        "truth": false,
+        "browser": true
+      },
+      {
+        "app": "iPayX",
+        "field": "buildability_verdict",
+        "truth": "Buildable with workaround",
+        "browser": "Buildable today"
+      },
+      {
+        "app": "PitchBook",
+        "field": "existing_mcp",
+        "truth": false,
+        "browser": true
+      }
+    ],
+    "note": "Browser-use is a specialist, not a better oracle. It rescues the failure mode scraping cannot -- JS-rendered, 404-routing and non-English pages -- but reads marketing copy optimistically and over-claims MCP. Naive 3-way majority voting is WORSE than pass 2 alone."
+  }
 }
